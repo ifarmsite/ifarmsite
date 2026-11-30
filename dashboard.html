@@ -214,6 +214,19 @@ body {
 .section p {
   color: #87958b;
   font-size: 12px;
+  line-height: 1.6;
+}
+
+.logout-btn {
+  margin-top: 15px;
+  background: #185438;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 11px 17px;
+  font-size: 13px;
+  font-weight: bold;
+  cursor: pointer;
 }
 
 /* BOTTOM NAVIGATION */
@@ -284,10 +297,9 @@ body {
 <!-- HEADER -->
 <header class="header">
   <h1>Dashboard Overview</h1>
-
   <div class="header-icons">
     <div class="header-icon">♧</div>
-    <div class="header-icon profile-icon">C</div>
+    <div class="header-icon profile-icon" id="profileInitial">C</div>
   </div>
 </header>
 
@@ -295,38 +307,28 @@ body {
 
   <!-- WELCOME -->
   <section class="welcome">
-    <h2>Hello, Customer 👋</h2>
+    <h2 id="customerName">Hello, Customer 👋</h2>
     <p>Welcome to your personal iFarm account.</p>
   </section>
 
   <!-- ACCOUNT BALANCE -->
   <section class="balance-card">
     <div class="balance-content">
-
       <p class="balance-label">Available Account Balance</p>
-
       <div class="balance-amount">GHS 0.00</div>
-
       <p class="balance-note">
-        Account information will appear after secure account connection.
+        Your verified account balance will appear here.
       </p>
 
       <div class="balance-actions">
-        <button class="deposit-btn" onclick="deposit()">
-          Deposit
-        </button>
-
-        <button class="withdraw-btn" onclick="withdraw()">
-          Withdraw
-        </button>
+        <button class="deposit-btn" onclick="deposit()">Deposit</button>
+        <button class="withdraw-btn" onclick="withdraw()">Withdraw</button>
       </div>
-
     </div>
   </section>
 
   <!-- DASHBOARD CARDS -->
   <section class="stats-grid">
-
     <div class="stat-card">
       <div class="stat-icon">🛒</div>
       <p class="stat-label">Total Purchases</p>
@@ -350,7 +352,6 @@ body {
       <p class="stat-label">Transactions</p>
       <h3 class="stat-value">0</h3>
     </div>
-
   </section>
 
   <!-- PROJECTS -->
@@ -368,14 +369,16 @@ body {
   <!-- PROFILE -->
   <section class="section" id="profile">
     <h3>My Profile</h3>
-    <p>Your account information will appear here.</p>
+    <p id="profileName">Loading your name...</p>
+    <p id="profileEmail">Loading your email...</p>
+    <p id="profilePhone">Loading your phone number...</p>
+    <button class="logout-btn" id="logoutBtn">Sign Out</button>
   </section>
 
 </main>
 
 <!-- BOTTOM NAVIGATION -->
 <nav class="bottom-nav">
-
   <a href="dashboard.html" class="nav-item active">
     <span class="nav-icon">⌂</span>
     <span>Home</span>
@@ -400,7 +403,6 @@ body {
     <span class="nav-icon">◉</span>
     <span>Profile</span>
   </a>
-
 </nav>
 
 <script>
@@ -411,6 +413,80 @@ function deposit() {
 function withdraw() {
   alert("Withdrawal service is not connected yet.");
 }
+</script>
+
+<script type="module">
+import { supabase } from "./js/supabase.js";
+
+const customerName = document.getElementById("customerName");
+const profileInitial = document.getElementById("profileInitial");
+const profileName = document.getElementById("profileName");
+const profileEmail = document.getElementById("profileEmail");
+const profilePhone = document.getElementById("profilePhone");
+const logoutBtn = document.getElementById("logoutBtn");
+
+async function loadCustomer() {
+  const { data: sessionData, error: sessionError } =
+    await supabase.auth.getSession();
+
+  if (sessionError || !sessionData.session) {
+    window.location.replace("login.html");
+    return;
+  }
+
+  const { data: userData, error: userError } =
+    await supabase.auth.getUser();
+
+  if (userError || !userData.user) {
+    await supabase.auth.signOut();
+    window.location.replace("login.html");
+    return;
+  }
+
+  const user = userData.user;
+
+  let fullName = user.user_metadata?.full_name || "Customer";
+  let phone = user.user_metadata?.phone || "Not provided";
+
+  const { data: profile, error: profileError } = await supabase
+    .from("profiles")
+    .select("full_name, phone")
+    .eq("id", user.id)
+    .maybeSingle();
+
+  if (profileError) {
+    console.error("Profile loading error:", profileError.message);
+  }
+
+  if (profile) {
+    fullName = profile.full_name || fullName;
+    phone = profile.phone || phone;
+  }
+
+  customerName.textContent = "Hello, " + fullName + " 👋";
+  profileInitial.textContent = fullName.charAt(0).toUpperCase();
+  profileName.textContent = "Name: " + fullName;
+  profileEmail.textContent = "Email: " + user.email;
+  profilePhone.textContent = "Phone: " + phone;
+}
+
+logoutBtn.addEventListener("click", async () => {
+  logoutBtn.disabled = true;
+  logoutBtn.textContent = "Signing Out...";
+
+  const { error } = await supabase.auth.signOut();
+
+  if (error) {
+    alert("Could not sign out. Please try again.");
+    logoutBtn.disabled = false;
+    logoutBtn.textContent = "Sign Out";
+    return;
+  }
+
+  window.location.replace("login.html");
+});
+
+loadCustomer();
 </script>
 
 </body>
