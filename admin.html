@@ -11,6 +11,7 @@ body{margin:0;font-family:Arial,sans-serif;background:#f3f6f4;color:#17251c}
 header{background:#123d27;color:white;padding:18px 22px;display:flex;justify-content:space-between;align-items:center}
 header h2{margin:0;font-size:21px}
 button{border:0;border-radius:8px;padding:11px 14px;cursor:pointer;font-weight:700}
+button:disabled{opacity:.6;cursor:not-allowed}
 .logout{background:#fff;color:#123d27}
 main{max-width:1200px;margin:auto;padding:22px}
 h1{font-size:25px}
@@ -39,7 +40,10 @@ th{color:#637168;background:#f8faf8}
 .dialog button{margin:5px 5px 0 0}
 .primary{background:#176b3b;color:white}
 .cancel{background:#e9eeea}
-#message{white-space:pre-wrap}
+.approve{background:#dff5e6;color:#126333}
+.reject{background:#ffe8e5;color:#a52c20}
+.paid{background:#e8eefc;color:#284a91}
+#message,#withdrawalAdminMessage{white-space:pre-wrap}
 @media(max-width:650px){
  main{padding:14px}
  .summary{grid-template-columns:1fr}
@@ -98,6 +102,49 @@ th{color:#637168;background:#f8faf8}
       </table>
     </div>
   </section>
+
+  <!-- WITHDRAWAL REQUESTS -->
+  <section class="panel" style="margin-top:22px">
+    <h3>Withdrawal Requests</h3>
+    <p class="muted">
+      Review users' Mobile Money withdrawal requests and update their status.
+    </p>
+
+    <div class="toolbar">
+      <button class="primary" id="refreshWithdrawalsBtn">
+        Refresh withdrawals
+      </button>
+    </div>
+
+    <div id="withdrawalAdminMessage" class="status">
+      Withdrawal requests will appear here.
+    </div>
+
+    <div class="table-wrap">
+      <table style="min-width:1100px">
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>User ID</th>
+            <th>Account holder</th>
+            <th>Account number</th>
+            <th>Network</th>
+            <th>Requested</th>
+            <th>Service fee</th>
+            <th>Payout</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="withdrawalsBody">
+          <tr>
+            <td colspan="10">Loading withdrawal requests...</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
 </main>
 
 <div class="modal" id="walletModal">
@@ -130,7 +177,13 @@ th{color:#637168;background:#f8faf8}
     <div class="table-wrap">
       <table style="min-width:520px">
         <thead>
-          <tr><th>Date</th><th>Type</th><th>Amount</th><th>Reason</th><th>Balance after</th></tr>
+          <tr>
+            <th>Date</th>
+            <th>Type</th>
+            <th>Amount</th>
+            <th>Reason</th>
+            <th>Balance after</th>
+          </tr>
         </thead>
         <tbody id="historyBody"></tbody>
       </table>
@@ -151,8 +204,11 @@ let selectedAction = null;
 
 function escapeHTML(value) {
   return String(value ?? "").replace(/[&<>"']/g, char => ({
-    "&":"&amp;", "<":"&lt;", ">":"&gt;",
-    '"':"&quot;", "'":"&#39;"
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
   }[char]));
 }
 
@@ -168,6 +224,12 @@ function showMessage(message, isError = false) {
   $("message").className = isError ? "status error" : "status";
 }
 
+function showWithdrawalMessage(message, isError = false) {
+  $("withdrawalAdminMessage").textContent = message;
+  $("withdrawalAdminMessage").className =
+    isError ? "status error" : "status";
+}
+
 async function checkAdmin() {
   const { data: sessionData, error: sessionError } =
     await supabase.auth.getSession();
@@ -178,6 +240,7 @@ async function checkAdmin() {
   }
 
   currentUser = sessionData.session.user;
+
   const { data: profile, error } = await supabase
     .from("profiles")
     .select("is_admin")
@@ -190,7 +253,9 @@ async function checkAdmin() {
     return false;
   }
 
-  $("adminEmail").textContent = currentUser.email || "Administrator";
+  $("adminEmail").textContent =
+    currentUser.email || "Administrator";
+
   return true;
 }
 
@@ -202,37 +267,56 @@ async function callAdminFunction(payload) {
 
   if (error) {
     let detail = error.message || "Request failed";
+
     try {
       const response = error.context;
+
       if (response && typeof response.json === "function") {
         const body = await response.json();
         if (body.error) detail = body.error;
       }
     } catch (_) {}
+
     throw new Error(detail);
   }
 
   if (data?.error) throw new Error(data.error);
+
   return data;
 }
 
 async function loadUsers() {
   showMessage("Loading user accounts...");
+
   $("usersBody").innerHTML =
     '<tr><td colspan="6">Loading users...</td></tr>';
 
   try {
-    const result = await callAdminFunction({ action: "list_users" });
+    const result = await callAdminFunction({
+      action: "list_users"
+    });
+
     users = result.users || [];
 
-    $("totalUsers").textContent = users.length.toLocaleString();
-    const total = users.reduce((sum, user) => sum + Number(user.balance || 0), 0);
+    $("totalUsers").textContent =
+      users.length.toLocaleString();
+
+    const total = users.reduce(
+      (sum, user) => sum + Number(user.balance || 0),
+      0
+    );
+
     $("totalBalance").textContent = money(total);
 
     renderUsers();
+
     showMessage("User accounts loaded successfully.");
   } catch (error) {
-    showMessage("Could not load users: " + error.message, true);
+    showMessage(
+      "Could not load users: " + error.message,
+      true
+    );
+
     $("usersBody").innerHTML =
       '<tr><td colspan="6">Unable to load users.</td></tr>';
   }
@@ -243,7 +327,9 @@ function renderUsers() {
 
   const filtered = users.filter(user =>
     [user.full_name, user.email, user.phone]
-      .some(value => String(value || "").toLowerCase().includes(query))
+      .some(value =>
+        String(value || "").toLowerCase().includes(query)
+      )
   );
 
   if (!filtered.length) {
@@ -258,12 +344,30 @@ function renderUsers() {
       <td>${escapeHTML(user.email)}</td>
       <td>${escapeHTML(user.phone || "Not provided")}</td>
       <td><strong>${money(user.balance)}</strong></td>
-      <td>${user.created_at ? new Date(user.created_at).toLocaleDateString() : "—"}</td>
+      <td>
+        ${user.created_at
+          ? new Date(user.created_at).toLocaleDateString()
+          : "—"}
+      </td>
       <td>
         <div class="actions">
-          <button class="credit" data-action="credit" data-id="${escapeHTML(user.id)}">Credit</button>
-          <button class="debit" data-action="debit" data-id="${escapeHTML(user.id)}">Debit</button>
-          <button class="history" data-action="history" data-id="${escapeHTML(user.id)}">History</button>
+          <button class="credit"
+            data-action="credit"
+            data-id="${escapeHTML(user.id)}">
+            Credit
+          </button>
+
+          <button class="debit"
+            data-action="debit"
+            data-id="${escapeHTML(user.id)}">
+            Debit
+          </button>
+
+          <button class="history"
+            data-action="history"
+            data-id="${escapeHTML(user.id)}">
+            History
+          </button>
         </div>
       </td>
     </tr>
@@ -275,18 +379,22 @@ function openWalletModal(user, action) {
   selectedAction = action;
 
   $("modalTitle").textContent =
-    action === "credit" ? "Credit user wallet" : "Debit user wallet";
+    action === "credit"
+      ? "Credit user wallet"
+      : "Debit user wallet";
 
   $("selectedUser").textContent =
     `${user.full_name || user.email} — Current balance: ${money(user.balance)}`;
 
-  $("confirmNote").textContent = action === "credit"
-    ? "Verify the payment has arrived before crediting this wallet."
-    : "This will deduct the amount from the user's available wallet balance.";
+  $("confirmNote").textContent =
+    action === "credit"
+      ? "Verify the payment has arrived before crediting this wallet."
+      : "This will deduct the amount from the user's available wallet balance.";
 
   $("amount").value = "";
   $("reason").value = "";
   $("reference").value = "";
+
   $("walletModal").classList.add("show");
 }
 
@@ -307,7 +415,8 @@ async function adjustWallet() {
     return;
   }
 
-  const actionText = selectedAction === "credit" ? "credit" : "debit";
+  const actionText =
+    selectedAction === "credit" ? "credit" : "debit";
 
   if (!confirm(
     `Are you sure you want to ${actionText} ${money(amount)} ` +
@@ -371,17 +480,203 @@ async function showHistory(user) {
         </tr>
       `).join("")
       : '<tr><td colspan="5">No transactions recorded.</td></tr>';
+
   } catch (error) {
     $("historyBody").innerHTML =
       `<tr><td colspan="5">${escapeHTML(error.message)}</td></tr>`;
   }
 }
 
+/* =====================================
+   WITHDRAWAL REQUEST MANAGEMENT
+===================================== */
+
+async function loadWithdrawals() {
+  showWithdrawalMessage("Loading withdrawal requests...");
+
+  $("withdrawalsBody").innerHTML =
+    '<tr><td colspan="10">Loading withdrawal requests...</td></tr>';
+
+  $("refreshWithdrawalsBtn").disabled = true;
+
+  try {
+    const { data: requests, error } = await supabase
+      .from("withdrawal_requests")
+      .select("*")
+      .order("created_at", { ascending: false })
+      .limit(200);
+
+    if (error) throw error;
+
+    if (!requests || requests.length === 0) {
+      $("withdrawalsBody").innerHTML =
+        '<tr><td colspan="10">No withdrawal requests found.</td></tr>';
+
+      showWithdrawalMessage("There are currently no withdrawal requests.");
+      return;
+    }
+
+    $("withdrawalsBody").innerHTML = requests.map(request => {
+      const status = String(request.status || "pending").toLowerCase();
+
+      let actions = '<span class="muted">No actions</span>';
+
+      if (status === "pending") {
+        actions = `
+          <div class="actions">
+            <button class="approve"
+              data-withdrawal-action="approve"
+              data-id="${escapeHTML(request.id)}">
+              Approve
+            </button>
+
+            <button class="reject"
+              data-withdrawal-action="reject"
+              data-id="${escapeHTML(request.id)}">
+              Reject
+            </button>
+          </div>
+        `;
+      } else if (status === "approved") {
+        actions = `
+          <div class="actions">
+            <button class="paid"
+              data-withdrawal-action="complete"
+              data-id="${escapeHTML(request.id)}">
+              Mark paid
+            </button>
+
+            <button class="reject"
+              data-withdrawal-action="reject"
+              data-id="${escapeHTML(request.id)}">
+              Reject
+            </button>
+          </div>
+        `;
+      }
+
+      const date = request.created_at
+        ? new Date(request.created_at).toLocaleString()
+        : "—";
+
+      return `
+        <tr>
+          <td>${escapeHTML(date)}</td>
+          <td>${escapeHTML(request.user_id)}</td>
+          <td>${escapeHTML(request.account_holder_name)}</td>
+          <td>${escapeHTML(request.account_number)}</td>
+          <td>${escapeHTML(request.network)}</td>
+          <td><strong>${money(request.requested_amount)}</strong></td>
+          <td>${money(request.service_fee)}</td>
+          <td><strong>${money(request.payout_amount)}</strong></td>
+          <td>${escapeHTML(status.toUpperCase())}</td>
+          <td>${actions}</td>
+        </tr>
+      `;
+    }).join("");
+
+    showWithdrawalMessage(
+      `${requests.length} withdrawal request(s) loaded successfully.`
+    );
+
+  } catch (error) {
+    console.error("Withdrawal loading error:", error);
+
+    showWithdrawalMessage(
+      "Could not load withdrawal requests: " + error.message,
+      true
+    );
+
+    $("withdrawalsBody").innerHTML =
+      `<tr><td colspan="10">${escapeHTML(error.message)}</td></tr>`;
+  } finally {
+    $("refreshWithdrawalsBtn").disabled = false;
+  }
+}
+
+async function processWithdrawal(requestId, action) {
+  const actionLabels = {
+    approve: "approve this withdrawal",
+    reject: "reject this withdrawal and refund the user's wallet",
+    complete: "mark this withdrawal as paid"
+  };
+
+  const note = prompt(
+    "Enter an optional administrator note:"
+  );
+
+  if (note === null) return;
+
+  if (!confirm(
+    `Are you sure you want to ${actionLabels[action]}?`
+  )) return;
+
+  showWithdrawalMessage("Processing withdrawal action...");
+
+  try {
+    const { data, error } = await supabase.rpc(
+      "admin_process_withdrawal",
+      {
+        p_request_id: requestId,
+        p_action: action,
+        p_note: note.trim() || null
+      }
+    );
+
+    if (error) throw error;
+
+    if (data && data.success === false) {
+      throw new Error(data.message || "The withdrawal action failed.");
+    }
+
+    if (action === "approve") {
+      alert(
+        "Withdrawal approved.\n\n" +
+        "You must now manually send the payout to the user's Mobile Money account."
+      );
+    } else if (action === "complete") {
+      alert(
+        "Withdrawal marked as completed.\n\n" +
+        "Make sure the Mobile Money payment has actually been sent and verified."
+      );
+    } else {
+      alert(
+        "Withdrawal rejected. The reserved amount should be refunded to the user's wallet."
+      );
+    }
+
+    await loadWithdrawals();
+
+    if (action === "reject") {
+      await loadUsers();
+    }
+
+  } catch (error) {
+    console.error("Withdrawal action error:", error);
+
+    alert(
+      "Could not process withdrawal:\n" + error.message
+    );
+
+    showWithdrawalMessage(
+      "Withdrawal action failed: " + error.message,
+      true
+    );
+  }
+}
+
+/* =====================================
+   EVENT LISTENERS
+===================================== */
+
 $("usersBody").addEventListener("click", event => {
   const button = event.target.closest("button[data-action]");
   if (!button) return;
 
-  const user = users.find(item => item.id === button.dataset.id);
+  const user = users.find(
+    item => item.id === button.dataset.id
+  );
+
   if (!user) return;
 
   if (button.dataset.action === "history") {
@@ -391,12 +686,39 @@ $("usersBody").addEventListener("click", event => {
   }
 });
 
+$("withdrawalsBody").addEventListener("click", event => {
+  const button = event.target.closest(
+    "button[data-withdrawal-action]"
+  );
+
+  if (!button) return;
+
+  const action = button.dataset.withdrawalAction;
+  const requestId = button.dataset.id;
+
+  if (!requestId) return;
+
+  processWithdrawal(requestId, action);
+});
+
 $("search").addEventListener("input", renderUsers);
+
 $("refreshBtn").addEventListener("click", loadUsers);
-$("submitAdjustment").addEventListener("click", adjustWallet);
+
+$("refreshWithdrawalsBtn").addEventListener(
+  "click",
+  loadWithdrawals
+);
+
+$("submitAdjustment").addEventListener(
+  "click",
+  adjustWallet
+);
+
 $("closeModal").addEventListener("click", () =>
   $("walletModal").classList.remove("show")
 );
+
 $("closeHistory").addEventListener("click", () =>
   $("historyModal").classList.remove("show")
 );
@@ -406,9 +728,15 @@ $("logoutBtn").addEventListener("click", async () => {
   location.replace("admin-login.html");
 });
 
+/* =====================================
+   START ADMIN DASHBOARD
+===================================== */
+
 if (await checkAdmin()) {
   await loadUsers();
+  await loadWithdrawals();
 }
+
 </script>
 </body>
 </html>
