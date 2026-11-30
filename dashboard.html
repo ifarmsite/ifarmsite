@@ -35,6 +35,15 @@ body {
   font-weight: 700;
 }
 
+.ifarm-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 20px;
+  font-weight: bold;
+  color: #185438;
+}
+
 .header-icons {
   display: flex;
   align-items: center;
@@ -91,7 +100,7 @@ body {
   border-radius: 17px;
   padding: 23px 22px;
   min-height: 211px;
-  margin-bottom: 24px;
+  margin-bottom: 18px;
 }
 
 .balance-card::before {
@@ -157,6 +166,64 @@ body {
 
 .balance-actions button:active {
   opacity: 0.8;
+}
+
+/* Welcome bonus */
+.bonus-card {
+  background: #fff;
+  border: 1px solid #e3ebe5;
+  border-radius: 15px;
+  padding: 19px;
+  margin-bottom: 24px;
+}
+
+.bonus-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 13px;
+}
+
+.bonus-title {
+  font-size: 16px;
+  font-weight: bold;
+  color: #185438;
+}
+
+.bonus-amount {
+  font-size: 27px;
+  font-weight: bold;
+  color: #185438;
+  margin-bottom: 10px;
+}
+
+.bonus-status {
+  display: inline-block;
+  padding: 7px 12px;
+  border-radius: 20px;
+  background: #fff2d6;
+  color: #986b12;
+  font-size: 11px;
+  font-weight: bold;
+}
+
+.bonus-status.unlocked {
+  background: #e2f5e8;
+  color: #176b3b;
+}
+
+.bonus-description {
+  color: #87958b;
+  font-size: 13px;
+  line-height: 1.6;
+  margin-top: 12px;
+}
+
+.bonus-error {
+  color: #b42318;
+  font-size: 12px;
+  margin-top: 10px;
 }
 
 .stats-grid {
@@ -256,17 +323,18 @@ body {
 
 <header class="header">
   <div class="ifarm-brand">
-  <svg viewBox="0 0 50 50" width="42" height="42"
-       xmlns="http://www.w3.org/2000/svg">
-    <path d="M25 44 C25 27 12 19 8 7 C26 7 38 17 35 30 C33 37 29 41 25 44Z"
-          fill="#176b3b"/>
-    <path d="M25 44 C25 30 31 18 43 10 C46 26 39 39 25 44Z"
-          fill="#d6a62e"/>
-    <path d="M14 16 L25 43" stroke="white"
-          stroke-width="1.8" fill="none"/>
-  </svg>
-  <span>IFARM</span>
-</div>
+    <svg viewBox="0 0 50 50" width="42" height="42"
+         xmlns="http://www.w3.org/2000/svg">
+      <path d="M25 44 C25 27 12 19 8 7 C26 7 38 17 35 30 C33 37 29 41 25 44Z"
+            fill="#176b3b"/>
+      <path d="M25 44 C25 30 31 18 43 10 C46 26 39 39 25 44Z"
+            fill="#d6a62e"/>
+      <path d="M14 16 L25 43" stroke="white"
+            stroke-width="1.8" fill="none"/>
+    </svg>
+    <span>IFARM</span>
+  </div>
+
   <div class="header-icons">
     <div class="header-icon">♧</div>
     <div class="header-icon profile-icon" id="profileInitial">C</div>
@@ -297,6 +365,22 @@ body {
         <button class="withdraw-btn" onclick="withdraw()">Withdraw</button>
       </div>
     </div>
+  </section>
+
+  <!-- Welcome bonus display -->
+  <section class="bonus-card">
+    <div class="bonus-top">
+      <div class="bonus-title">🎁 Welcome Bonus</div>
+      <span class="bonus-status" id="bonusStatus">Checking...</span>
+    </div>
+
+    <div class="bonus-amount" id="bonusAmount">GHS 70.00</div>
+
+    <p class="bonus-description" id="bonusDescription">
+      Your welcome bonus is being checked.
+    </p>
+
+    <p class="bonus-error" id="bonusError"></p>
   </section>
 
   <section class="stats-grid">
@@ -375,21 +459,28 @@ import { supabase } from "./js/supabase.js";
 const customerName = document.getElementById("customerName");
 const profileInitial = document.getElementById("profileInitial");
 const walletBalance = document.getElementById("walletBalance");
+const bonusAmount = document.getElementById("bonusAmount");
+const bonusStatus = document.getElementById("bonusStatus");
+const bonusDescription = document.getElementById("bonusDescription");
+const bonusError = document.getElementById("bonusError");
 
 let currentUserId = null;
 
-function displayBalance(amount) {
-  const balance = Number(amount);
+function money(amount) {
+  const value = Number(amount);
 
-  walletBalance.textContent = "GHS " +
-    (Number.isFinite(balance) ? balance : 0).toLocaleString("en-GH", {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2
-    });
+  return "GHS " + (
+    Number.isFinite(value) ? value : 0
+  ).toLocaleString("en-GH", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  });
 }
 
-// Read the balance from the same wallets table
-// that the admin dashboard updates.
+function displayBalance(amount) {
+  walletBalance.textContent = money(amount);
+}
+
 async function loadWalletBalance() {
   if (!currentUserId) return;
 
@@ -405,6 +496,55 @@ async function loadWalletBalance() {
   }
 
   displayBalance(data?.balance ?? 0);
+}
+
+async function loadWelcomeBonus() {
+  if (!currentUserId) return;
+
+  bonusError.textContent = "";
+
+  const { data, error } = await supabase
+    .from("welcome_bonuses")
+    .select("amount, status, unlocked_at")
+    .eq("user_id", currentUserId)
+    .maybeSingle();
+
+  if (error) {
+    console.error("Welcome bonus loading error:", error.message);
+
+    bonusStatus.textContent = "Unavailable";
+    bonusDescription.textContent =
+      "We could not load your welcome bonus. Please refresh the page.";
+    bonusError.textContent = error.message;
+    return;
+  }
+
+  if (!data) {
+    bonusAmount.textContent = money(0);
+    bonusStatus.textContent = "Not assigned";
+    bonusStatus.classList.remove("unlocked");
+
+    bonusDescription.textContent =
+      "No welcome bonus record was found for this account. Please contact iFarm support.";
+
+    return;
+  }
+
+  bonusAmount.textContent = money(data.amount);
+
+  if (data.status === "unlocked") {
+    bonusStatus.textContent = "UNLOCKED";
+    bonusStatus.classList.add("unlocked");
+
+    bonusDescription.textContent =
+      "Congratulations! Your GH₵70 welcome bonus has been unlocked and added to your available wallet balance.";
+  } else {
+    bonusStatus.textContent = "LOCKED";
+    bonusStatus.classList.remove("unlocked");
+
+    bonusDescription.textContent =
+      "Your GH₵70 welcome bonus is waiting for you. Successfully purchase any iFarm product costing at least GH₵100 to unlock it. Until then, it cannot be withdrawn.";
+  }
 }
 
 async function loadCustomer() {
@@ -447,16 +587,22 @@ async function loadCustomer() {
   customerName.textContent = "Hello, " + fullName + " 👋";
   profileInitial.textContent = fullName.charAt(0).toUpperCase();
 
-  // Load the user's actual wallet balance.
-  await loadWalletBalance();
+  await Promise.all([
+    loadWalletBalance(),
+    loadWelcomeBonus()
+  ]);
 
-  // Refresh the balance automatically every 10 seconds.
-  setInterval(loadWalletBalance, 10000);
+  // Refresh wallet and bonus information every 10 seconds.
+  setInterval(() => {
+    loadWalletBalance();
+    loadWelcomeBonus();
+  }, 10000);
 
-  // Refresh immediately when the user returns to this page.
+  // Refresh when the user returns to the dashboard.
   document.addEventListener("visibilitychange", () => {
     if (!document.hidden) {
       loadWalletBalance();
+      loadWelcomeBonus();
     }
   });
 }
