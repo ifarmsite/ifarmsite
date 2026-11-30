@@ -34,4 +34,35 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     });
 
+function buyProduct(name, price) {
+  alert(
+    "You selected " + name +
+    " for GHS " + price.toLocaleString("en-GH") +
+    ". Payment activation is coming soon."
+  );
+}
+
+function showProduct(name, price, dailyIncome, totalIncome) {
+  document.getElementById("productName").textContent = name;
+
+  document.getElementById("productPrice").textContent =
+    "GHS " + price.toLocaleString("en-GH");
+
+  document.getElementById("dailyIncome").textContent =
+    "GHS " + dailyIncome.toLocaleString("en-GH");
+
+  document.getElementById("totalIncome").textContent =
+    "GHS " + totalIncome.toLocaleString("en-GH");
+
+  document.getElementById("modalBuyButton").onclick = function() {
+    buyProduct(name, price);
+  };
+
+  document.getElementById("productModal").classList.add("active");
+}
+
+function closeProduct() {
+  document.getElementById("productModal").classList.remove("active");
+}
+
 });
