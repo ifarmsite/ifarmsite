@@ -1,0 +1,451 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>iFarm | My Projects</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  font-family: Arial, sans-serif;
+}
+
+body {
+  margin: 0;
+  padding: 18px 15px 90px;
+  background: #f4f8f5;
+  color: #263b2e;
+}
+
+.header {
+  max-width: 650px;
+  margin: 0 auto 22px;
+}
+
+.header h2 {
+  margin: 0 0 7px;
+  color: #185438;
+  font-size: 22px;
+}
+
+.header p {
+  margin: 0;
+  color: #87958b;
+  font-size: 14px;
+}
+
+.project-list {
+  max-width: 650px;
+  margin: auto;
+  display: grid;
+  gap: 16px;
+}
+
+.project-card {
+  background: white;
+  border-radius: 14px;
+  padding: 15px;
+  box-shadow: 0 2px 10px rgba(0,0,0,.06);
+}
+
+.project-main {
+  display: flex;
+  gap: 13px;
+  align-items: flex-start;
+  margin-bottom: 14px;
+}
+
+.project-image {
+  width: 100px;
+  height: 100px;
+  object-fit: cover;
+  border-radius: 9px;
+  background: #edf2ed;
+}
+
+.project-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.project-info h3 {
+  margin: 0 0 8px;
+  font-size: 17px;
+  color: #185438;
+}
+
+.project-code {
+  font-size: 12px;
+  color: #87958b;
+  margin-bottom: 8px;
+}
+
+.project-status {
+  display: inline-block;
+  padding: 5px 9px;
+  border-radius: 20px;
+  background: #e4f5e9;
+  color: #176b35;
+  font-size: 11px;
+  font-weight: bold;
+}
+
+.project-status.completed {
+  background: #f0f0f0;
+  color: #666;
+}
+
+.detail-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 0;
+  border-bottom: 1px solid #edf0ed;
+  font-size: 13px;
+}
+
+.detail-row span {
+  color: #788579;
+}
+
+.detail-row strong {
+  text-align: right;
+  color: #263b2e;
+}
+
+.income-box {
+  margin-top: 13px;
+  padding: 14px;
+  background: #f1f7f2;
+  border-radius: 10px;
+}
+
+.income-box p {
+  margin: 0 0 7px;
+  color: #687368;
+  font-size: 12px;
+}
+
+.income-box h2 {
+  margin: 0;
+  color: #176b35;
+  font-size: 23px;
+}
+
+.history-title {
+  margin: 18px 0 10px;
+  color: #185438;
+  font-size: 14px;
+}
+
+.earning-item {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 0;
+  border-bottom: 1px solid #edf0ed;
+  font-size: 12px;
+}
+
+.earning-item span {
+  color: #788579;
+}
+
+.earning-item strong {
+  color: #176b35;
+}
+
+.empty {
+  background: white;
+  border-radius: 12px;
+  padding: 22px;
+  text-align: center;
+  color: #87958b;
+  font-size: 14px;
+}
+
+.error {
+  color: #a02020;
+}
+
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 68px;
+  background: white;
+  border-top: 1px solid #e3ebe5;
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  z-index: 100;
+  padding: 5px 2px;
+}
+
+.nav-item {
+  text-decoration: none;
+  color: #87958b;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  font-size: 11px;
+  flex: 1;
+}
+
+.nav-icon {
+  font-size: 21px;
+  line-height: 1;
+}
+
+.nav-item.active {
+  color: #c99725;
+}
+
+@media(max-width:380px) {
+  .project-image {
+    width: 85px;
+    height: 85px;
+  }
+
+  .detail-row {
+    font-size: 12px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header class="header">
+  <h2>My Projects 🌱</h2>
+  <p>View your purchased farm products and income received.</p>
+</header>
+
+<main class="project-list" id="projectList">
+  <div class="empty">Loading your projects...</div>
+</main>
+
+<nav class="bottom-nav">
+
+  <a href="dashboard.html" class="nav-item">
+    <span class="nav-icon">⌂</span>
+    <span>Home</span>
+  </a>
+
+  <a href="projects.html" class="nav-item active">
+    <span class="nav-icon">🌱</span>
+    <span>Projects</span>
+  </a>
+
+  <a href="products.html" class="nav-item">
+    <span class="nav-icon">🛒</span>
+    <span>Products</span>
+  </a>
+
+  <a href="history.html" class="nav-item">
+    <span class="nav-icon">▤</span>
+    <span>History</span>
+  </a>
+
+  <a href="profile.html" class="nav-item">
+    <span class="nav-icon">◉</span>
+    <span>Profile</span>
+  </a>
+
+</nav>
+
+<script type="module">
+import { supabase } from "./js/supabase.js";
+
+const projectList = document.getElementById("projectList");
+
+const images = {
+  "FM-01": "https://images.unsplash.com/photo-1563565375-f3fdfdbefa83?w=1000",
+  "FM-02": "https://images.unsplash.com/photo-1546094096-0df4bcaaa337?w=1000",
+  "FM-03": "https://upload.wikimedia.org/wikipedia/commons/8/80/Cassava_roots.jpg",
+  "FM-04": "https://images.unsplash.com/photo-1551754655-cd27e38d2076?w=1000",
+  "FM-05": "https://images.unsplash.com/photo-1518977676601-b53f82aba655?w=1000",
+  "FM-06": "https://images.unsplash.com/photo-1586201375761-83865001e31c?w=1000",
+  "FM-07": "https://upload.wikimedia.org/wikipedia/commons/5/57/Field_of_wheat.jpg",
+  "FM-08": "https://images.unsplash.com/photo-1540420773420-3366772f4999?w=1000"
+};
+
+const money = amount =>
+  "GH₵" + Number(amount || 0).toLocaleString("en-GH", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  });
+
+function createRow(label, value) {
+  const row = document.createElement("div");
+  row.className = "detail-row";
+
+  const left = document.createElement("span");
+  left.textContent = label;
+
+  const right = document.createElement("strong");
+  right.textContent = value;
+
+  row.append(left, right);
+  return row;
+}
+
+async function loadProjects() {
+  const { data: sessionData, error: sessionError } =
+    await supabase.auth.getSession();
+
+  if (sessionError || !sessionData.session) {
+    window.location.href = "login.html";
+    return;
+  }
+
+  const { data: purchases, error } = await supabase
+    .from("product_purchases")
+    .select("*")
+    .order("purchased_at", { ascending: false });
+
+  if (error) {
+    console.error(error);
+    projectList.innerHTML =
+      '<div class="empty error">Could not load your projects. Please refresh the page.</div>';
+    return;
+  }
+
+  if (!purchases || purchases.length === 0) {
+    projectList.innerHTML =
+      '<div class="empty">You have not purchased any products yet. Visit Products to get started.</div>';
+    return;
+  }
+
+  const ids = purchases.map(p => p.id);
+
+  const { data: earnings, error: earningsError } = await supabase
+    .from("product_earnings")
+    .select("purchase_id,amount,received_at,reference")
+    .in("purchase_id", ids)
+    .order("received_at", { ascending: false });
+
+  if (earningsError) {
+    console.error("Earnings error:", earningsError);
+  }
+
+  const earningsByPurchase = {};
+
+  (earnings || []).forEach(item => {
+    if (!earningsByPurchase[item.purchase_id]) {
+      earningsByPurchase[item.purchase_id] = [];
+    }
+
+    earningsByPurchase[item.purchase_id].push(item);
+  });
+
+  projectList.innerHTML = "";
+
+  purchases.forEach(purchase => {
+    const paymentRecords = earningsByPurchase[purchase.id] || [];
+
+    const totalReceived = paymentRecords.reduce(
+      (sum, payment) => sum + Number(payment.amount),
+      0
+    );
+
+    const expiry = new Date(purchase.expires_at);
+    const isExpired =
+      purchase.status !== "active" || Date.now() >= expiry.getTime();
+
+    const card = document.createElement("article");
+    card.className = "project-card";
+
+    const main = document.createElement("div");
+    main.className = "project-main";
+
+    const image = document.createElement("img");
+    image.className = "project-image";
+    image.src = images[purchase.product_code] || "";
+    image.alt = purchase.product_name;
+    image.onerror = () => {
+      image.src = "https://placehold.co/300x300?text=Farm+Product";
+    };
+
+    const info = document.createElement("div");
+    info.className = "project-info";
+
+    const name = document.createElement("h3");
+    name.textContent = purchase.product_name;
+
+    const code = document.createElement("div");
+    code.className = "project-code";
+    code.textContent = purchase.product_code;
+
+    const status = document.createElement("span");
+    status.className = "project-status" + (isExpired ? " completed" : "");
+    status.textContent = isExpired ? "COMPLETED" : "ACTIVE";
+
+    info.append(name, code, status);
+    main.append(image, info);
+
+    card.append(main);
+
+    card.append(
+      createRow("Purchase price", money(purchase.purchase_price)),
+      createRow("Daily income projection", money(purchase.daily_projection)),
+      createRow("Duration", purchase.duration_days + " days"),
+      createRow("Purchase date", new Date(purchase.purchased_at).toLocaleString()),
+      createRow("Expiry date", expiry.toLocaleDateString()),
+      createRow("Payments recorded", String(paymentRecords.length))
+    );
+
+    const incomeBox = document.createElement("div");
+    incomeBox.className = "income-box";
+
+    const incomeLabel = document.createElement("p");
+    incomeLabel.textContent = "Total income actually received";
+
+    const incomeAmount = document.createElement("h2");
+    incomeAmount.textContent = money(totalReceived);
+
+    incomeBox.append(incomeLabel, incomeAmount);
+    card.append(incomeBox);
+
+    const historyTitle = document.createElement("h4");
+    historyTitle.className = "history-title";
+    historyTitle.textContent = "Payment History";
+
+    card.append(historyTitle);
+
+    if (paymentRecords.length === 0) {
+      const noPayments = document.createElement("div");
+      noPayments.className = "empty";
+      noPayments.textContent =
+        "No verified income payments have been recorded for this product yet.";
+      card.append(noPayments);
+    } else {
+      paymentRecords.forEach(payment => {
+        const item = document.createElement("div");
+        item.className = "earning-item";
+
+        const date = document.createElement("span");
+        date.textContent = new Date(payment.received_at).toLocaleString();
+
+        const amount = document.createElement("strong");
+        amount.textContent = "+" + money(payment.amount);
+
+        item.append(date, amount);
+        card.append(item);
+      });
+    }
+
+    projectList.append(card);
+  });
+}
+
+loadProjects();
+</script>
+
+</body>
+</html>
