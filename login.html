@@ -85,6 +85,10 @@
       font-size: 13px;
       margin-top: -8px;
       margin-bottom: 22px;
+      border: none;
+      background: none;
+      cursor: pointer;
+      width: 100%;
     }
     .submit-btn {
       width: 100%;
@@ -98,6 +102,7 @@
       cursor: pointer;
     }
     .submit-btn:hover { background: #106b30; }
+    .submit-btn:disabled { opacity: .65; cursor: wait; }
     .message {
       display: none;
       background: #fff6df;
@@ -130,7 +135,6 @@
   </style>
 </head>
 <body>
-
   <main class="login-card">
     <div class="logo">iFarm<span style="color:#d4a72c">.</span></div>
     <p class="subtitle">Growing Agriculture. Creating Opportunities.</p>
@@ -152,12 +156,9 @@
         </div>
       </div>
 
-      <a href="#" class="forgot" onclick="alert('Password recovery will be available when account authentication is connected.'); return false;">Forgot Password?</a>
-
-      <button type="submit" class="submit-btn">Sign In</button>
-      <div class="message" id="message">
-        The account login system is not connected yet. Your login details have not been submitted or saved.
-      </div>
+      <button type="button" class="forgot" id="forgotBtn">Forgot Password?</button>
+      <button type="submit" class="submit-btn" id="submitBtn">Sign In</button>
+      <div class="message" id="message" role="status"></div>
     </form>
 
     <p class="bottom">
@@ -181,12 +182,83 @@
         button.textContent = "Show";
       }
     }
-
-    document.getElementById("loginForm").addEventListener("submit", function(e) {
-      e.preventDefault();
-      document.getElementById("message").style.display = "block";
-    });
   </script>
 
+  <script type="module">
+    import { supabase } from "./js/supabase.js";
+
+    const form = document.getElementById("loginForm");
+    const message = document.getElementById("message");
+    const submitBtn = document.getElementById("submitBtn");
+    const forgotBtn = document.getElementById("forgotBtn");
+
+    function showMessage(text, isError = false) {
+      message.textContent = text;
+      message.style.display = "block";
+      message.style.background = isError ? "#ffe8e8" : "#fff6df";
+      message.style.color = isError ? "#9b2020" : "#755514";
+    }
+
+    const { data: sessionData } = await supabase.auth.getSession();
+
+    if (sessionData.session) {
+      window.location.replace("dashboard.html");
+    }
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Signing In...";
+      message.style.display = "none";
+
+      try {
+        const { data, error } = await supabase.auth.signInWithPassword({
+          email,
+          password
+        });
+
+        if (error) throw error;
+
+        if (data.session) {
+          showMessage("Login successful. Opening your dashboard...");
+          window.location.replace("dashboard.html");
+        }
+      } catch (error) {
+        showMessage(error.message || "Login failed. Please try again.", true);
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Sign In";
+      }
+    });
+
+    forgotBtn.addEventListener("click", async () => {
+      const email = document.getElementById("email").value.trim();
+
+      if (!email) {
+        showMessage("Enter your email address first, then click Forgot Password.", true);
+        return;
+      }
+
+      forgotBtn.disabled = true;
+      showMessage("Sending password reset request...");
+
+      try {
+        const { error } = await supabase.auth.resetPasswordForEmail(email, {
+          redirectTo: window.location.origin + "/login.html"
+        });
+
+        if (error) throw error;
+
+        showMessage("If an account exists for that email, a password reset link will be sent. Check your inbox.");
+      } catch (error) {
+        showMessage(error.message || "Could not send the reset request.", true);
+      } finally {
+        forgotBtn.disabled = false;
+      }
+    });
+  </script>
 </body>
 </html>
