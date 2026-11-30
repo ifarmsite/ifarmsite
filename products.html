@@ -148,7 +148,8 @@
     and project performance.
   </p>
 
-  <script>
+  <script type="module">
+    import { supabase } from "./js/supabase.js";
     const products = [
       {
         code: "FM-01",
@@ -293,7 +294,7 @@
 
       productList.appendChild(card);
     });
-
+    
     async function buyProduct(code) {
     const product = products.find(p => p.code === code);
 
