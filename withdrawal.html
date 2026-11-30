@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>iFarm | Withdrawals</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 16px;
+  background: #f5f7f5;
+  color: #202820;
+  font-family: Arial, sans-serif;
+}
+.container {
+  max-width: 650px;
+  margin: auto;
+}
+.header h2 {
+  color: #176b35;
+  margin-bottom: 5px;
+}
+.header p {
+  color: #687368;
+  font-size: 14px;
+}
+.card {
+  background: white;
+  border-radius: 13px;
+  padding: 17px;
+  margin-top: 16px;
+  box-shadow: 0 2px 10px rgba(0,0,0,.07);
+}
+.balance-card {
+  background: #176b35;
+  color: white;
+}
+.balance-label {
+  font-size: 14px;
+  opacity: .9;
+}
+.balance {
+  font-size: 30px;
+  font-weight: bold;
+  margin-top: 8px;
+}
+h3 {
+  margin-top: 0;
+  color: #176b35;
+}
+label {
+  display: block;
+  font-weight: bold;
+  font-size: 14px;
+  margin: 13px 0 6px;
+}
+input, select {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #dce4dc;
+  border-radius: 7px;
+  font-size: 15px;
+  background: white;
+}
+button {
+  width: 100%;
+  padding: 13px;
+  margin-top: 14px;
+  border: 0;
+  border-radius: 7px;
+  background: #176bce;
+  color: white;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+}
+button:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+}
+.summary {
+  background: #f5f7f5;
+  padding: 12px;
+  border-radius: 8px;
+  margin-top: 14px;
+}
+.summary div {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 0;
+  font-size: 14px;
+}
+.summary .receive {
+  color: #176b35;
+  font-weight: bold;
+  border-top: 1px solid #dce4dc;
+  margin-top: 5px;
+  padding-top: 12px;
+}
+.rules {
+  padding-left: 20px;
+  line-height: 1.6;
+  font-size: 14px;
+}
+.rules li {
+  margin-bottom: 10px;
+}
+.message {
+  display: none;
+  padding: 12px;
+  border-radius: 7px;
+  margin-top: 12px;
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.message.success {
+  display: block;
+  background: #e8f5e9;
+  color: #176b35;
+}
+.message.error {
+  display: block;
+  background: #ffebee;
+  color: #b71c1c;
+}
+.request {
+  border-bottom: 1px solid #edf0ed;
+  padding: 12px 0;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.request:last-child {
+  border-bottom: 0;
+}
+.status {
+  font-weight: bold;
+  text-transform: capitalize;
+}
+.status.pending { color: #b7791f; }
+.status.approved { color: #176bce; }
+.status.completed { color: #176b35; }
+.status.rejected { color: #c62828; }
+.small-note {
+  color: #687368;
+  font-size: 12px;
+  line-height: 1.5;
+}
+@media (max-width: 380px) {
+  body { padding: 12px; }
+  .balance { font-size: 26px; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <header class="header">
+    <h2>iFarm Withdrawals</h2>
+    <p>Manage your Mobile Money account and withdrawal requests</p>
+  </header>
+  <section class="card balance-card">
+    <div class="balance-label">Available wallet balance</div>
+    <div class="balance" id="walletBalance">Loading...</div>
+    <p class="small-note" style="color:white">
+      Your available balance updates from your iFarm wallet.
+    </p>
+  </section>
+  <section class="card">
+    <h3>Mobile Money Account</h3>
+    <p class="small-note">
+      Add the Mobile Money account where you want to receive withdrawals.
+    </p>
+    <form id="accountForm">
+      <label for="holderName">Account holder name</label>
+      <input
+        id="holderName"
+        type="text"
+        placeholder="Enter the name registered to your account"
+        required
+        maxlength="100"
+      >
+      <label for="accountNumber">Account number</label>
+      <input
+        id="accountNumber"
+        type="tel"
+        placeholder="Enter your Mobile Money number"
+        required
+        maxlength="20"
+      >
+      <label for="network">Network</label>
+      <select id="network" required>
+        <option value="">Select your network</option>
+        <option value="MTN">MTN</option>
+        <option value="Telecel">Telecel</option>
+        <option value="AirtelTigo">AirtelTigo</option>
+      </select>
+      <button type="submit" id="saveAccountButton">
+        Save Mobile Money Account
+      </button>
+    </form>
+    <div id="accountMessage" class="message"></div>
+  </section>
+  <section class="card">
+    <h3>Request a Withdrawal</h3>
+    <form id="withdrawalForm">
+      <label for="amount">Withdrawal amount (GH₵)</label>
+      <input
+        id="amount"
+        type="number"
+        min="70"
+        max="12000"
+        step="0.01"
+        placeholder="Minimum GH₵70"
+        required
+      >
+      <div class="summary">
+        <div>
+          <span>Withdrawal amount</span>
+          <strong id="requestedAmount">GH₵0.00</strong>
+        </div>
+        <div>
+          <span>24% service charge</span>
+          <strong id="serviceFee">GH₵0.00</strong>
+        </div>
+        <div class="receive">
+          <span>You will receive</span>
+          <strong id="payoutAmount">GH₵0.00</strong>
+        </div>
+      </div>
+      <p class="small-note">
+        The requested amount, including the service charge, is deducted
+        from your wallet when you submit the request.
+      </p>
+      <button type="submit" id="withdrawButton">
+        Submit Withdrawal Request
+      </button>
+    </form>
+    <div id="withdrawalMessage" class="message"></div>
+  </section>
+  <section class="card">
+    <h3>Withdrawal Rules</h3>
+    <ol class="rules">
+      <li>
+        <strong>Minimum withdrawal:</strong>
+        GH₵70 per request.
+      </li>
+      <li>
+        <strong>Maximum withdrawal:</strong>
+        GH₵12,000 per request.
+      </li>
+      <li>
+        <strong>Withdrawal time:</strong>
+        9:00 AM to 5:00 PM Ghana time, Monday to Friday.
+        Withdrawals are unavailable on Saturdays and Sundays.
+      </li>
+      <li>
+        <strong>Service charge:</strong>
+        A 24% service charge is deducted from the requested amount.
+        The final payout is displayed before submission.
+      </li>
+      <li>
+        <strong>Processing time:</strong>
+        Payments are expected within 1 to 3 hours after approval
+        and processing. This is an estimate, not a guarantee.
+      </li>
+      <li>
+        <strong>Account information:</strong>
+        Please enter your account information carefully.
+        iFarm is not responsible for incorrect numbers or transactions
+        sent to the wrong account.
+      </li>
+      <li>
+        <strong>Account ownership:</strong>
+        You must use your own active Mobile Money account and device.
+      </li>
+      <li>
+        <strong>Customer service:</strong>
+        If you experience any issues, contact customer service
+        immediately for assistance.
+      </li>
+      <li>
+        <strong>Available balance:</strong>
+        You cannot request more than your available wallet balance.
+      </li>
+      <li>
+        <strong>Request status:</strong>
+        You can track whether your withdrawal is pending,
+        approved, rejected or completed.
+      </li>
+    </ol>
+  </section>
+  <section class="card">
+    <h3>My Withdrawal History</h3>
+    <div id="withdrawalHistory">
+      Loading withdrawal history...
+    </div>
+  </section>
+</div>
+<script type="module">
+import { supabase } from "./js/supabase.js";
+const walletBalance = document.getElementById("walletBalance");
+const accountForm = document.getElementById("accountForm");
+const withdrawalForm = document.getElementById("withdrawalForm");
+const amountInput = document.getElementById("amount");
+let currentUser = null;
+let availableBalance = 0;
+function money(value) {
+  return "GH₵" + Number(value || 0).toLocaleString("en-GH", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  });
+}
+function showMessage(id, message, type) {
+  const element = document.getElementById(id);
+  element.textContent = message;
+  element.className = "message " + type;
+}
+function clearMessage(id) {
+  const element = document.getElementById(id);
+  element.textContent = "";
+  element.className = "message";
+}
+async function loadUser() {
+  const { data, error } = await supabase.auth.getUser();
+  if (error) throw error;
+  if (!data.user) {
+    window.location.href = "login.html";
+    return false;
+  }
+  currentUser = data.user;
+  return true;
+}
+async function loadBalance() {
+  const { data, error } = await supabase
+    .from("wallets")
+    .select("balance")
+    .eq("user_id", currentUser.id)
+    .maybeSingle();
+  if (error) throw error;
+  availableBalance = Number(data?.balance || 0);
+  walletBalance.textContent = money(availableBalance);
+}
+async function loadAccount() {
+  const { data, error } = await supabase
+    .from("withdrawal_accounts")
+    .select("account_holder_name, account_number, network")
+    .eq("user_id", currentUser.id)
+    .maybeSingle();
+  if (error) throw error;
+  if (data) {
+    document.getElementById("holderName").value =
+      data.account_holder_name;
+    document.getElementById("accountNumber").value =
+      data.account_number;
+    document.getElementById("network").value =
+      data.network;
+  }
+}
+async function loadHistory() {
+  const history = document.getElementById("withdrawalHistory");
+  const { data, error } = await supabase
+    .from("withdrawal_requests")
+    .select("*")
+    .eq("user_id", currentUser.id)
+    .order("created_at", { ascending: false })
+    .limit(30);
+  if (error) throw error;
+  history.innerHTML = "";
+  if (!data || data.length === 0) {
+    history.textContent = "You have not made any withdrawal requests yet.";
+    return;
+  }
+  data.forEach(item => {
+    const div = document.createElement("div");
+    div.className = "request";
+    const date = new Date(item.created_at).toLocaleString("en-GH", {
+      timeZone: "Africa/Accra"
+    });
+    const title = document.createElement("strong");
+    title.textContent = money(item.requested_amount);
+    const status = document.createElement("span");
+    status.className = "status " + item.status;
+    status.textContent = item.status;
+    const details = document.createElement("div");
+    details.textContent =
+      "Service charge: " + money(item.service_fee) +
+      " | Payout: " + money(item.payout_amount);
+    const account = document.createElement("div");
+    account.textContent =
+      item.network + " • " + item.account_number;
+    const dateText = document.createElement("div");
+    dateText.className = "small-note";
+    dateText.textContent = date;
+    div.append(title, document.createTextNode(" — "), status,
+      details, account, dateText);
+    if (item.admin_note) {
+      const note = document.createElement("div");
+      note.className = "small-note";
+      note.textContent = "Admin note: " + item.admin_note;
+      div.appendChild(note);
+    }
+    history.appendChild(div);
+  });
+}
+accountForm.addEventListener("submit", async event => {
+  event.preventDefault();
+  const button = document.getElementById("saveAccountButton");
+  clearMessage("accountMessage");
+  const account = {
+    user_id: currentUser.id,
+    account_holder_name:
+      document.getElementById("holderName").value.trim(),
+    account_number:
+      document.getElementById("accountNumber").value.trim(),
+    network:
+      document.getElementById("network").value,
+    updated_at: new Date().toISOString()
+  };
+  if (!account.account_holder_name ||
+      !account.account_number ||
+      !account.network) {
+    showMessage("accountMessage", "Please complete all account fields.", "error");
+    return;
+  }
+  button.disabled = true;
+  button.textContent = "Saving...";
+  try {
+    const { error } = await supabase
+      .from("withdrawal_accounts")
+      .upsert(account, { onConflict: "user_id" });
+    if (error) throw error;
+    showMessage(
+      "accountMessage",
+      "Your Mobile Money account has been saved successfully.",
+      "success"
+    );
+  } catch (error) {
+    console.error(error);
+    showMessage("accountMessage", error.message || "Could not save account.", "error");
+  } finally {
+    button.disabled = false;
+    button.textContent = "Save Mobile Money Account";
+  }
+});
+function updateCalculation() {
+  const amount = Number(amountInput.value) || 0;
+  const fee = Math.round(amount * 24) / 100;
+  const payout = amount - fee;
+  document.getElementById("requestedAmount").textContent = money(amount);
+  document.getElementById("serviceFee").textContent = money(fee);
+  document.getElementById("payoutAmount").textContent = money(payout);
+}
+amountInput.addEventListener("input", updateCalculation);
+withdrawalForm.addEventListener("submit", async event => {
+  event.preventDefault();
+  const button = document.getElementById("withdrawButton");
+  clearMessage("withdrawalMessage");
+  const amount = Number(amountInput.value);
+  if (!Number.isFinite(amount) || amount < 70 || amount > 12000) {
+    showMessage(
+      "withdrawalMessage",
+      "The minimum withdrawal is GH₵70 and the maximum is GH₵12,000.",
+      "error"
+    );
+    return;
+  }
+  if (amount > availableBalance) {
+    showMessage(
+      "withdrawalMessage",
+      "Your available wallet balance is insufficient.",
+      "error"
+    );
+    return;
+  }
+  const fee = Math.round(amount * 24) / 100;
+  const payout = amount - fee;
+  const confirmed = confirm(
+    "Confirm your withdrawal?\n\n" +
+    "Requested amount: " + money(amount) + "\n" +
+    "24% service charge: " + money(fee) + "\n" +
+    "You will receive: " + money(payout) + "\n\n" +
+    "The full requested amount will be reserved from your wallet."
+  );
+  if (!confirmed) return;
+  button.disabled = true;
+  button.textContent = "Submitting...";
+  try {
+    const { data, error } = await supabase.rpc(
+      "request_wallet_withdrawal",
+      { p_amount: amount }
+    );
+    if (error) throw error;
+    if (!data || !data.success) {
+      throw new Error("Your withdrawal request could not be submitted.");
+    }
+    showMessage(
+      "withdrawalMessage",
+      "Withdrawal request submitted successfully. " +
+      "Your payout is " + money(data.payout_amount) +
+      ". Your request is now pending admin review.",
+      "success"
+    );
+    amountInput.value = "";
+    updateCalculation();
+    await loadBalance();
+    await loadHistory();
+  } catch (error) {
+    console.error("Withdrawal error:", error);
+    showMessage(
+      "withdrawalMessage",
+      error.message || "Withdrawal failed. Please try again.",
+      "error"
+    );
+  } finally {
+    button.disabled = false;
+    button.textContent = "Submit Withdrawal Request";
+  }
+});
+async function startPage() {
+  try {
+    const loggedIn = await loadUser();
+    if (!loggedIn) return;
+    await Promise.all([
+      loadBalance(),
+      loadAccount(),
+      loadHistory()
+    ]);
+    // Refresh the displayed balance every 15 seconds.
+    setInterval(() => {
+      loadBalance().catch(console.error);
+    }, 15000);
+  } catch (error) {
+    console.error("Withdrawal page error:", error);
+    walletBalance.textContent = "Unable to load";
+    showMessage(
+      "withdrawalMessage",
+      error.message || "Could not load your withdrawal information.",
+      "error"
+    );
+  }
+}
+startPage();
+</script>
+</body>
+</html>
