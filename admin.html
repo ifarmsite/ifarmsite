@@ -3,495 +3,95 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>iFarm Admin Dashboard</title>
-
 <style>
-:root {
-  --green: #185438;
-  --green2: #246d45;
-  --gold: #edc967;
-  --bg: #f4f8f5;
-  --text: #263b2e;
-  --muted: #87958b;
-  --border: #e3ebe5;
-  --white: #fff;
-}
-
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-  font-family: Arial, sans-serif;
-}
-
-body {
-  background: var(--bg);
-  color: var(--text);
-}
-
-/* SIDEBAR */
-
-.sidebar {
-  position: fixed;
-  left: 0;
-  top: 0;
-  width: 245px;
-  height: 100vh;
-  background: var(--green);
-  color: white;
-  padding: 25px 15px;
-  z-index: 200;
-  overflow-y: auto;
-}
-
-.logo {
-  font-size: 25px;
-  font-weight: bold;
-  padding: 5px 12px 30px;
-}
-
-.logo span {
-  color: var(--gold);
-}
-
-.admin-label {
-  font-size: 11px;
-  color: #b9d0c0;
-  padding: 0 12px 12px;
-  text-transform: uppercase;
-  letter-spacing: 1px;
-}
-
-.menu {
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-}
-
-.menu a {
-  display: flex;
-  align-items: center;
-  gap: 13px;
-  padding: 13px 12px;
-  border-radius: 9px;
-  color: #e0ebe3;
-  text-decoration: none;
-  font-size: 14px;
-  cursor: pointer;
-}
-
-.menu a:hover,
-.menu a.active {
-  background: rgba(255,255,255,.14);
-  color: var(--gold);
-}
-
-.menu-icon {
-  font-size: 19px;
-  width: 23px;
-  text-align: center;
-}
-
-.sidebar-bottom {
-  margin-top: 35px;
-  border-top: 1px solid rgba(255,255,255,.15);
-  padding-top: 20px;
-}
-
-.logout {
-  width: 100%;
-  padding: 13px;
-  border: 0;
-  border-radius: 9px;
-  background: #fff;
-  color: var(--green);
-  font-weight: bold;
-  cursor: pointer;
-}
-
-/* MAIN AREA */
-
-.main {
-  margin-left: 245px;
-  min-height: 100vh;
-}
-
-.topbar {
-  height: 70px;
-  background: white;
-  border-bottom: 1px solid var(--border);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 28px;
-  position: sticky;
-  top: 0;
-  z-index: 100;
-}
-
-.topbar h2 {
-  font-size: 19px;
-}
-
-.admin-user {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 13px;
-  font-weight: bold;
-}
-
-.avatar {
-  width: 37px;
-  height: 37px;
-  border-radius: 50%;
-  background: #faf0d3;
-  color: #98701a;
-  display: grid;
-  place-items: center;
-  font-size: 17px;
-}
-
-.content {
-  max-width: 1250px;
-  margin: auto;
-  padding: 27px;
-}
-
-/* WELCOME */
-
-.welcome {
-  margin-bottom: 25px;
-}
-
-.welcome h1 {
-  font-size: 24px;
-  margin-bottom: 8px;
-}
-
-.welcome p {
-  color: var(--muted);
-  font-size: 14px;
-}
-
-/* STATISTICS */
-
-.stats {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 15px;
-  margin-bottom: 25px;
-}
-
-.stat-card {
-  background: white;
-  border: 1px solid var(--border);
-  border-radius: 13px;
-  padding: 19px;
-}
-
-.stat-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 17px;
-}
-
-.stat-icon {
-  width: 42px;
-  height: 42px;
-  border-radius: 11px;
-  background: #edf5ef;
-  display: grid;
-  place-items: center;
-  font-size: 21px;
-}
-
-.stat-card p {
-  color: var(--muted);
-  font-size: 12px;
-  margin-bottom: 9px;
-}
-
-.stat-card h3 {
-  font-size: 23px;
-  color: var(--green);
-}
-
-.stat-note {
-  font-size: 11px;
-  color: var(--muted);
-  margin-top: 9px;
-}
-
-/* CONTENT CARDS */
-
-.panel {
-  background: white;
-  border: 1px solid var(--border);
-  border-radius: 13px;
-  padding: 20px;
-  margin-bottom: 20px;
-}
-
-.panel-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 18px;
-}
-
-.panel-heading h3 {
-  font-size: 16px;
-}
-
-.view-link {
-  color: var(--green2);
-  text-decoration: none;
-  font-size: 12px;
-  font-weight: bold;
-}
-
-.quick-actions {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 12px;
-}
-
-.action {
-  padding: 17px 10px;
-  border: 1px solid var(--border);
-  border-radius: 11px;
-  background: #fff;
-  cursor: pointer;
-  text-align: center;
-  color: var(--text);
-}
-
-.action:hover {
-  border-color: var(--green2);
-  background: #f5faf6;
-}
-
-.action span {
-  display: block;
-  font-size: 25px;
-  margin-bottom: 10px;
-}
-
-.action strong {
-  font-size: 12px;
-}
-
-/* TABLE */
-
-.table-wrap {
-  overflow-x: auto;
-}
-
-table {
-  width: 100%;
-  border-collapse: collapse;
-  min-width: 500px;
-}
-
-th {
-  background: #f6f9f6;
-  color: #75857a;
-  font-size: 11px;
-  text-align: left;
-  padding: 13px 10px;
-}
-
-td {
-  padding: 14px 10px;
-  border-bottom: 1px solid #edf1ed;
-  font-size: 12px;
-}
-
-.empty {
-  text-align: center;
-  color: var(--muted);
-  padding: 28px;
-}
-
-/* STATUS */
-
-.status {
-  display: inline-block;
-  padding: 6px 9px;
-  border-radius: 20px;
-  background: #fff4d9;
-  color: #9b7419;
-  font-size: 10px;
-  font-weight: bold;
-}
-
-/* PAGES */
-
-.page {
-  display: none;
-}
-
-.page.active {
-  display: block;
-}
-
-.page-placeholder {
-  padding: 35px 15px;
-  text-align: center;
-  color: var(--muted);
-  line-height: 1.8;
-}
-
-/* MOBILE */
-
-.mobile-menu {
-  display: none;
-  border: none;
-  background: transparent;
-  font-size: 25px;
-  cursor: pointer;
-  color: var(--green);
-}
-
-.overlay {
-  display: none;
-}
-
-@media(max-width: 1050px) {
-  .stats {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
-  .quick-actions {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-
-@media(max-width: 700px) {
-  .sidebar {
-    transform: translateX(-100%);
-    transition: .25s;
-  }
-
-  .sidebar.open {
-    transform: translateX(0);
-  }
-
-  .main {
-    margin-left: 0;
-  }
-
-  .mobile-menu {
-    display: block;
-  }
-
-  .topbar {
-    padding: 0 15px;
-  }
-
-  .topbar h2 {
-    font-size: 16px;
-  }
-
-  .content {
-    padding: 19px 13px;
-  }
-
-  .welcome h1 {
-    font-size: 21px;
-  }
-
-  .stats {
-    gap: 10px;
-  }
-
-  .stat-card {
-    padding: 14px;
-  }
-
-  .stat-card h3 {
-    font-size: 19px;
-  }
-
-  .overlay.show {
-    display: block;
-    position: fixed;
-    inset: 0;
-    background: rgba(0,0,0,.4);
-    z-index: 150;
-  }
+:root{--green:#185438;--green2:#246d45;--gold:#edc967;--bg:#f4f8f5;--text:#263b2e;--muted:#87958b;--border:#e3ebe5}
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
+body{background:var(--bg);color:var(--text)}
+.sidebar{position:fixed;inset:0 auto 0 0;width:245px;background:var(--green);color:white;padding:24px 15px;z-index:200;overflow-y:auto}
+.logo{font-size:26px;font-weight:bold;padding:5px 12px 30px}.logo span{color:var(--gold)}
+.admin-label{font-size:11px;color:#b9d0c0;padding:0 12px 12px;letter-spacing:1px}
+.menu{display:flex;flex-direction:column;gap:7px}
+.menu button{display:flex;align-items:center;gap:13px;width:100%;padding:13px 12px;border:0;border-radius:9px;background:transparent;color:#e0ebe3;text-align:left;font-size:14px;cursor:pointer}
+.menu button:hover,.menu button.active{background:#ffffff24;color:var(--gold)}
+.menu-icon{font-size:19px;width:23px;text-align:center}
+.sidebar-bottom{margin-top:30px;border-top:1px solid #ffffff26;padding-top:20px}
+.logout{width:100%;padding:13px;border:0;border-radius:9px;background:white;color:var(--green);font-weight:bold;cursor:pointer}
+.main{margin-left:245px;min-height:100vh}
+.topbar{height:70px;background:white;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 28px;position:sticky;top:0;z-index:100}
+.topbar h2{font-size:19px}
+.admin-user{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:bold}
+.avatar{width:37px;height:37px;border-radius:50%;background:#faf0d3;color:#98701a;display:grid;place-items:center}
+.content{max-width:1250px;margin:auto;padding:27px}
+.page{display:none}.page.active{display:block}
+.welcome{margin-bottom:25px}.welcome h1{font-size:24px;margin-bottom:8px}.welcome p{color:var(--muted);font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-bottom:25px}
+.stat-card,.panel{background:white;border:1px solid var(--border);border-radius:13px;padding:19px}
+.stat-icon{width:42px;height:42px;border-radius:11px;background:#edf5ef;display:grid;place-items:center;font-size:21px;margin-bottom:16px}
+.stat-card p{color:var(--muted);font-size:12px;margin-bottom:9px}
+.stat-card h3{font-size:22px;color:var(--green)}
+.stat-note{font-size:11px;color:var(--muted);margin-top:8px}
+.panel{margin-bottom:20px;padding:20px}
+.panel-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:18px}
+.panel-heading h3{font-size:16px}
+.quick-actions{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.action{padding:17px 10px;border:1px solid var(--border);border-radius:11px;background:white;cursor:pointer;text-align:center;color:var(--text)}
+.action:hover{border-color:var(--green2);background:#f5faf6}
+.action span{display:block;font-size:25px;margin-bottom:10px}
+.action strong{font-size:12px}
+.placeholder{text-align:center;padding:35px 15px;color:var(--muted);line-height:1.8}
+.placeholder .big{font-size:38px;margin-bottom:10px}
+.placeholder h3{color:var(--text);margin-bottom:8px}
+.mobile-menu{display:none;border:0;background:transparent;font-size:25px;color:var(--green);cursor:pointer}
+.overlay{display:none}
+@media(max-width:1050px){.stats{grid-template-columns:repeat(2,1fr)}.quick-actions{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:700px){
+.sidebar{transform:translateX(-100%);transition:.25s}
+.sidebar.open{transform:translateX(0)}
+.main{margin-left:0}
+.mobile-menu{display:block}
+.topbar{padding:0 15px}
+.topbar h2{font-size:16px}
+.content{padding:19px 13px}
+.welcome h1{font-size:21px}
+.stats{gap:10px}
+.stat-card{padding:14px}
+.stat-card h3{font-size:19px}
+.overlay.show{display:block;position:fixed;inset:0;background:#0006;z-index:150}
 }
 </style>
 </head>
-
 <body>
 
-<!-- SIDEBAR -->
-
 <aside class="sidebar" id="sidebar">
-
   <div class="logo">i<span>Farm</span></div>
-
-  <p class="admin-label">Administration</p>
+  <p class="admin-label">ADMINISTRATION</p>
 
   <nav class="menu">
-
-    <a href="#" class="active" data-page="overview">
-      <span class="menu-icon">⌂</span> Overview
-    </a>
-
-    <a href="#" data-page="users">
-      <span class="menu-icon">👥</span> Users
-    </a>
-
-    <a href="#" data-page="projects">
-      <span class="menu-icon">🌱</span> Projects
-    </a>
-
-    <a href="#" data-page="deposits">
-      <span class="menu-icon">💳</span> Deposits
-    </a>
-
-    <a href="#" data-page="withdrawals">
-      <span class="menu-icon">💸</span> Withdrawals
-    </a>
-
-    <a href="#" data-page="transactions">
-      <span class="menu-icon">📋</span> Transactions
-    </a>
-
-    <a href="#" data-page="products">
-      <span class="menu-icon">🛒</span> Products
-    </a>
-
-    <a href="#" data-page="settings">
-      <span class="menu-icon">⚙️</span> Settings
-    </a>
-
+    <button class="active" data-page="overview"><span class="menu-icon">⌂</span>Overview</button>
+    <button data-page="users"><span class="menu-icon">👥</span>Users</button>
+    <button data-page="projects"><span class="menu-icon">🌱</span>Projects</button>
+    <button data-page="deposits"><span class="menu-icon">💳</span>Deposits</button>
+    <button data-page="withdrawals"><span class="menu-icon">💸</span>Withdrawals</button>
+    <button data-page="transactions"><span class="menu-icon">📋</span>Transactions</button>
+    <button data-page="products"><span class="menu-icon">🛒</span>Products</button>
+    <button data-page="settings"><span class="menu-icon">⚙️</span>Settings</button>
   </nav>
 
   <div class="sidebar-bottom">
     <button class="logout" id="logoutBtn">Sign Out</button>
   </div>
-
 </aside>
 
 <div class="overlay" id="overlay"></div>
 
-<!-- MAIN -->
-
 <div class="main">
-
   <header class="topbar">
     <div style="display:flex;align-items:center;gap:13px">
-      <button class="mobile-menu" id="mobileMenu">☰</button>
+      <button class="mobile-menu" id="mobileMenu" aria-label="Open menu">☰</button>
       <h2 id="pageTitle">Admin Overview</h2>
     </div>
-
     <div class="admin-user">
       <div class="avatar" id="adminInitial">A</div>
       <span id="adminName">Administrator</span>
@@ -500,216 +100,111 @@ td {
 
   <main class="content">
 
-    <!-- OVERVIEW -->
-
     <section class="page active" id="overview">
-
       <div class="welcome">
-        <h1>Welcome, Admin 👋</h1>
+        <h1 id="welcomeName">Welcome, Admin 👋</h1>
         <p>Manage your iFarm platform from one place.</p>
       </div>
 
       <div class="stats">
-
         <div class="stat-card">
-          <div class="stat-top">
-            <div class="stat-icon">👥</div>
-          </div>
+          <div class="stat-icon">👥</div>
           <p>Total Users</p>
-          <h3>--</h3>
-          <div class="stat-note">Connect user statistics</div>
+          <h3>Not connected</h3>
+          <div class="stat-note">Connect your user records</div>
         </div>
-
         <div class="stat-card">
-          <div class="stat-top">
-            <div class="stat-icon">🌱</div>
-          </div>
+          <div class="stat-icon">🌱</div>
           <p>Active Projects</p>
-          <h3>--</h3>
-          <div class="stat-note">Connect project statistics</div>
+          <h3>Not connected</h3>
+          <div class="stat-note">Connect your projects table</div>
         </div>
-
         <div class="stat-card">
-          <div class="stat-top">
-            <div class="stat-icon">💰</div>
-          </div>
+          <div class="stat-icon">💰</div>
           <p>Total Deposits</p>
-          <h3>GHS --</h3>
-          <div class="stat-note">Connect payment records</div>
+          <h3>Not connected</h3>
+          <div class="stat-note">Connect verified payment records</div>
         </div>
-
         <div class="stat-card">
-          <div class="stat-top">
-            <div class="stat-icon">💸</div>
-          </div>
+          <div class="stat-icon">💸</div>
           <p>Pending Withdrawals</p>
-          <h3>--</h3>
+          <h3>Not connected</h3>
           <div class="stat-note">Connect withdrawal records</div>
         </div>
-
       </div>
 
       <div class="panel">
-        <div class="panel-heading">
-          <h3>Quick Management</h3>
-        </div>
-
+        <div class="panel-heading"><h3>Quick Management</h3></div>
         <div class="quick-actions">
-
-          <button class="action" data-go="users">
-            <span>👥</span>
-            <strong>Manage Users</strong>
-          </button>
-
-          <button class="action" data-go="projects">
-            <span>🌱</span>
-            <strong>Manage Projects</strong>
-          </button>
-
-          <button class="action" data-go="deposits">
-            <span>💳</span>
-            <strong>Manage Deposits</strong>
-          </button>
-
-          <button class="action" data-go="withdrawals">
-            <span>💸</span>
-            <strong>Manage Withdrawals</strong>
-          </button>
-
+          <button class="action" data-go="users"><span>👥</span><strong>Manage Users</strong></button>
+          <button class="action" data-go="projects"><span>🌱</span><strong>Manage Projects</strong></button>
+          <button class="action" data-go="deposits"><span>💳</span><strong>Manage Deposits</strong></button>
+          <button class="action" data-go="withdrawals"><span>💸</span><strong>Manage Withdrawals</strong></button>
         </div>
       </div>
 
       <div class="panel">
-        <div class="panel-heading">
-          <h3>Recent Platform Activity</h3>
-          <a href="#" class="view-link" data-go="transactions">View All</a>
-        </div>
-
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Activity</th>
-                <th>Reference</th>
-                <th>Amount</th>
-                <th>Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td colspan="4" class="empty">
-                  No activity data connected yet.
-                </td>
-              </tr>
-            </tbody>
-          </table>
+        <div class="panel-heading"><h3>Platform Activity</h3></div>
+        <div class="placeholder">
+          <div class="big">📊</div>
+          Activity records will appear here after the transaction database is connected.
         </div>
       </div>
-
     </section>
-
-    <!-- USERS -->
 
     <section class="page" id="users">
       <div class="panel">
-        <div class="panel-heading">
-          <h3>User Management</h3>
-        </div>
-        <div class="page-placeholder">
-          <h2>👥</h2>
-          <h3>Manage iFarm Users</h3>
-          <p>User records and account management will appear here once connected to your database.</p>
-        </div>
+        <div class="panel-heading"><h3>User Management</h3></div>
+        <div class="placeholder"><div class="big">👥</div><h3>Manage iFarm Users</h3>
+          User records, account status and account management will be connected here.</div>
       </div>
     </section>
-
-    <!-- PROJECTS -->
 
     <section class="page" id="projects">
       <div class="panel">
-        <div class="panel-heading">
-          <h3>Project Management</h3>
-        </div>
-        <div class="page-placeholder">
-          <h2>🌱</h2>
-          <h3>Manage Farming Projects</h3>
-          <p>View, create, update and manage farming projects here.</p>
-        </div>
+        <div class="panel-heading"><h3>Project Management</h3></div>
+        <div class="placeholder"><div class="big">🌱</div><h3>Manage Farming Projects</h3>
+          Project creation, editing and management will be connected here.</div>
       </div>
     </section>
-
-    <!-- DEPOSITS -->
 
     <section class="page" id="deposits">
       <div class="panel">
-        <div class="panel-heading">
-          <h3>Deposit Management</h3>
-        </div>
-        <div class="page-placeholder">
-          <h2>💳</h2>
-          <h3>Manage Deposits</h3>
-          <p>Deposit requests and payment verification will appear here once connected to your payment system.</p>
-        </div>
+        <div class="panel-heading"><h3>Deposit Management</h3></div>
+        <div class="placeholder"><div class="big">💳</div><h3>Review Deposits</h3>
+          Deposit records and payment verification will be connected here.</div>
       </div>
     </section>
-
-    <!-- WITHDRAWALS -->
 
     <section class="page" id="withdrawals">
       <div class="panel">
-        <div class="panel-heading">
-          <h3>Withdrawal Management</h3>
-        </div>
-        <div class="page-placeholder">
-          <h2>💸</h2>
-          <h3>Manage Withdrawals</h3>
-          <p>Review and manage withdrawal requests here once connected to your database.</p>
-        </div>
+        <div class="panel-heading"><h3>Withdrawal Management</h3></div>
+        <div class="placeholder"><div class="big">💸</div><h3>Review Withdrawals</h3>
+          Withdrawal requests and approval controls will be connected here.</div>
       </div>
     </section>
-
-    <!-- TRANSACTIONS -->
 
     <section class="page" id="transactions">
       <div class="panel">
-        <div class="panel-heading">
-          <h3>All Transactions</h3>
-        </div>
-        <div class="page-placeholder">
-          <h2>📋</h2>
-          <h3>Transaction Records</h3>
-          <p>All verified deposits, withdrawals and other transactions will appear here.</p>
-        </div>
+        <div class="panel-heading"><h3>Transaction History</h3></div>
+        <div class="placeholder"><div class="big">📋</div><h3>All Transactions</h3>
+          Verified deposits, withdrawals and other transaction records will appear here once connected.</div>
       </div>
     </section>
-
-    <!-- PRODUCTS -->
 
     <section class="page" id="products">
       <div class="panel">
-        <div class="panel-heading">
-          <h3>Product Management</h3>
-        </div>
-        <div class="page-placeholder">
-          <h2>🛒</h2>
-          <h3>Manage Products</h3>
-          <p>Add, edit and manage agricultural products here once connected to your product database.</p>
-        </div>
+        <div class="panel-heading"><h3>Product Management</h3></div>
+        <div class="placeholder"><div class="big">🛒</div><h3>Manage Products</h3>
+          Product creation, editing and inventory management will be connected here.</div>
       </div>
     </section>
 
-    <!-- SETTINGS -->
-
     <section class="page" id="settings">
       <div class="panel">
-        <div class="panel-heading">
-          <h3>Admin Settings</h3>
-        </div>
-        <div class="page-placeholder">
-          <h2>⚙️</h2>
-          <h3>Platform Settings</h3>
-          <p>Configure your platform settings here.</p>
-        </div>
+        <div class="panel-heading"><h3>Admin Settings</h3></div>
+        <div class="placeholder"><div class="big">⚙️</div><h3>Platform Settings</h3>
+          Administrative settings will be added here.</div>
       </div>
     </section>
 
@@ -722,51 +217,38 @@ const overlay = document.getElementById("overlay");
 const pageTitle = document.getElementById("pageTitle");
 
 const titles = {
-  overview: "Admin Overview",
-  users: "User Management",
-  projects: "Project Management",
-  deposits: "Deposit Management",
-  withdrawals: "Withdrawal Management",
-  transactions: "Transactions",
-  products: "Product Management",
-  settings: "Admin Settings"
+  overview:"Admin Overview",
+  users:"User Management",
+  projects:"Project Management",
+  deposits:"Deposit Management",
+  withdrawals:"Withdrawal Management",
+  transactions:"Transactions",
+  products:"Product Management",
+  settings:"Admin Settings"
 };
 
 function showPage(page) {
-  const selected = document.getElementById(page);
+  if (!titles[page]) return;
 
-  if (!selected) return;
+  document.querySelectorAll(".page").forEach(el => el.classList.remove("active"));
+  document.getElementById(page).classList.add("active");
 
-  document.querySelectorAll(".page").forEach(section => {
-    section.classList.remove("active");
+  document.querySelectorAll(".menu button").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.page === page);
   });
 
-  selected.classList.add("active");
-
-  document.querySelectorAll(".menu a").forEach(link => {
-    link.classList.toggle("active", link.dataset.page === page);
-  });
-
-  pageTitle.textContent = titles[page] || "Admin Dashboard";
-
+  pageTitle.textContent = titles[page];
   sidebar.classList.remove("open");
   overlay.classList.remove("show");
-
-  window.scrollTo({ top: 0, behavior: "smooth" });
+  window.scrollTo({top:0,behavior:"smooth"});
 }
 
-document.querySelectorAll(".menu a").forEach(link => {
-  link.addEventListener("click", event => {
-    event.preventDefault();
-    showPage(link.dataset.page);
-  });
+document.querySelectorAll("[data-page]").forEach(btn => {
+  btn.addEventListener("click", () => showPage(btn.dataset.page));
 });
 
-document.querySelectorAll("[data-go]").forEach(button => {
-  button.addEventListener("click", event => {
-    event.preventDefault();
-    showPage(button.dataset.go);
-  });
+document.querySelectorAll("[data-go]").forEach(btn => {
+  btn.addEventListener("click", () => showPage(btn.dataset.go));
 });
 
 document.getElementById("mobileMenu").addEventListener("click", () => {
@@ -785,13 +267,15 @@ import { supabase } from "./js/supabase.js";
 
 const adminName = document.getElementById("adminName");
 const adminInitial = document.getElementById("adminInitial");
+const welcomeName = document.getElementById("welcomeName");
 const logoutBtn = document.getElementById("logoutBtn");
 
-async function loadAdmin() {
-  const { data, error } = await supabase.auth.getSession();
+async function protectAdminPage() {
+  const { data: sessionData, error: sessionError } =
+    await supabase.auth.getSession();
 
-  if (error || !data.session) {
-    window.location.replace("login.html");
+  if (sessionError || !sessionData.session) {
+    window.location.replace("admin-login.html");
     return;
   }
 
@@ -800,34 +284,48 @@ async function loadAdmin() {
 
   if (userError || !userData.user) {
     await supabase.auth.signOut();
-    window.location.replace("login.html");
+    window.location.replace("admin-login.html");
     return;
   }
 
-  const user = userData.user;
-  const name = user.user_metadata?.full_name || "Administrator";
+  const { data: profile, error: profileError } = await supabase
+    .from("profiles")
+    .select("is_admin, full_name")
+    .eq("id", userData.user.id)
+    .maybeSingle();
+
+  if (profileError || profile?.is_admin !== true) {
+    await supabase.auth.signOut();
+    window.location.replace("admin-login.html");
+    return;
+  }
+
+  const name = profile.full_name ||
+    userData.user.user_metadata?.full_name ||
+    "Administrator";
 
   adminName.textContent = name;
   adminInitial.textContent = name.charAt(0).toUpperCase();
+  welcomeName.textContent = "Welcome, " + name + " 👋";
 }
 
 logoutBtn.addEventListener("click", async () => {
   logoutBtn.disabled = true;
-  logoutBtn.textContent = "Signing Out...";
+  logoutBtn.textContent = "Signing out...";
 
   const { error } = await supabase.auth.signOut();
 
   if (error) {
-    alert("Sign out failed. Please try again.");
+    alert("Could not sign out. Please try again.");
     logoutBtn.disabled = false;
     logoutBtn.textContent = "Sign Out";
     return;
   }
 
-  window.location.replace("login.html");
+  window.location.replace("admin-login.html");
 });
 
-loadAdmin();
+protectAdminPage();
 </script>
 
 </body>
