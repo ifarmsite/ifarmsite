@@ -1,0 +1,218 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Account | iFarm</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: Arial, sans-serif;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #073d20, #16843c);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 25px 15px;
+    }
+    .register-card {
+      background: white;
+      width: 100%;
+      max-width: 480px;
+      padding: 35px 30px;
+      border-radius: 20px;
+      box-shadow: 0 15px 45px rgba(0,0,0,.2);
+    }
+    .logo {
+      text-align: center;
+      font-size: 34px;
+      font-weight: 800;
+      color: #16843c;
+      margin-bottom: 8px;
+    }
+    .subtitle {
+      text-align: center;
+      color: #718075;
+      font-size: 14px;
+      margin-bottom: 27px;
+    }
+    h2 {
+      color: #173b25;
+      font-size: 25px;
+      margin-bottom: 8px;
+    }
+    .welcome {
+      color: #78847b;
+      font-size: 14px;
+      margin-bottom: 23px;
+    }
+    .field { margin-bottom: 17px; }
+    label {
+      display: block;
+      font-size: 14px;
+      font-weight: bold;
+      color: #304c38;
+      margin-bottom: 8px;
+    }
+    input {
+      width: 100%;
+      padding: 13px;
+      border: 1px solid #dce6de;
+      border-radius: 9px;
+      outline: none;
+      font-size: 15px;
+    }
+    input:focus { border-color: #16843c; }
+    .password-wrap { position: relative; }
+    .password-wrap input { padding-right: 65px; }
+    .toggle {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: none;
+      background: none;
+      color: #16843c;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    .submit-btn {
+      width: 100%;
+      padding: 15px;
+      background: #16843c;
+      border: none;
+      color: white;
+      border-radius: 9px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+    .submit-btn:hover { background: #106b30; }
+    .message {
+      display: none;
+      background: #fff6df;
+      color: #755514;
+      padding: 12px;
+      border-radius: 8px;
+      margin-top: 15px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .bottom {
+      text-align: center;
+      margin-top: 23px;
+      font-size: 14px;
+      color: #718075;
+    }
+    .bottom a, .back {
+      color: #16843c;
+      text-decoration: none;
+      font-weight: bold;
+    }
+    .back {
+      display: block;
+      text-align: center;
+      margin-top: 20px;
+      font-size: 13px;
+      font-weight: normal;
+    }
+    .terms {
+      font-size: 12px;
+      line-height: 1.5;
+      color: #718075;
+      margin: 15px 0;
+    }
+  </style>
+</head>
+<body>
+
+  <main class="register-card">
+    <div class="logo">iFarm<span style="color:#d4a72c">.</span></div>
+    <p class="subtitle">Growing Agriculture. Creating Opportunities.</p>
+
+    <h2>Create Account</h2>
+    <p class="welcome">Join iFarm and create your account.</p>
+
+    <form id="registerForm">
+      <div class="field">
+        <label for="fullname">Full Name</label>
+        <input type="text" id="fullname" placeholder="Enter your full name" required>
+      </div>
+
+      <div class="field">
+        <label for="email">Email Address</label>
+        <input type="email" id="email" placeholder="Enter your email" required>
+      </div>
+
+      <div class="field">
+        <label for="phone">Phone Number</label>
+        <input type="tel" id="phone" placeholder="Enter your phone number" required>
+      </div>
+
+      <div class="field">
+        <label for="password">Create Password</label>
+        <div class="password-wrap">
+          <input type="password" id="password" placeholder="At least 8 characters" minlength="8" required>
+          <button type="button" class="toggle" onclick="togglePassword('password',this)">Show</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="confirmPassword">Confirm Password</label>
+        <div class="password-wrap">
+          <input type="password" id="confirmPassword" placeholder="Enter password again" minlength="8" required>
+          <button type="button" class="toggle" onclick="togglePassword('confirmPassword',this)">Show</button>
+        </div>
+      </div>
+
+      <p class="terms">
+        By creating an account, you acknowledge that account registration and any project participation are subject to the applicable terms and privacy policy.
+      </p>
+
+      <button type="submit" class="submit-btn">Create My Account</button>
+
+      <div class="message" id="message">
+        The account registration system is not connected yet. No account or password has been saved.
+      </div>
+    </form>
+
+    <p class="bottom">
+      Already have an account?
+      <a href="login.html">Sign In</a>
+    </p>
+
+    <a href="index.html" class="back">← Back to iFarm Home</a>
+  </main>
+
+  <script>
+    function togglePassword(id, button) {
+      const field = document.getElementById(id);
+
+      if (field.type === "password") {
+        field.type = "text";
+        button.textContent = "Hide";
+      } else {
+        field.type = "password";
+        button.textContent = "Show";
+      }
+    }
+
+    document.getElementById("registerForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+
+      const password = document.getElementById("password").value;
+      const confirmPassword = document.getElementById("confirmPassword").value;
+
+      if (password !== confirmPassword) {
+        alert("Your passwords do not match.");
+        return;
+      }
+
+      document.getElementById("message").style.display = "block";
+    });
+  </script>
+
+</body>
+</html>
