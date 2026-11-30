@@ -1,0 +1,302 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>iFarm | Farm Products</title>
+  <link rel="stylesheet" href="css/style.css">
+
+  <style>
+    .products-container {
+      max-width: 1200px;
+      margin: auto;
+      padding: 35px 20px;
+    }
+
+    .products-heading {
+      text-align: center;
+      margin-bottom: 35px;
+    }
+
+    .products-heading h1 {
+      color: #16843c;
+      margin-bottom: 10px;
+    }
+
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(245px, 1fr));
+      gap: 22px;
+    }
+
+    .product-card {
+      background: white;
+      border-radius: 14px;
+      padding: 23px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+      border: 1px solid #e6eee7;
+    }
+
+    .product-card h2 {
+      color: #16843c;
+      margin-bottom: 18px;
+    }
+
+    .product-info {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid #edf0ed;
+      font-size: 14px;
+    }
+
+    .product-info span {
+      color: #68736a;
+    }
+
+    .product-info strong {
+      text-align: right;
+      color: #263b2c;
+    }
+
+    .product-total {
+      margin: 18px 0;
+      padding: 15px;
+      text-align: center;
+      background: #edf7ef;
+      border-radius: 10px;
+    }
+
+    .product-total span {
+      display: block;
+      font-size: 13px;
+      color: #65776a;
+    }
+
+    .product-total strong {
+      display: block;
+      color: #16843c;
+      font-size: 23px;
+      margin-top: 5px;
+    }
+
+    .buy-btn {
+      display: block;
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 8px;
+      background: #16843c;
+      color: white;
+      font-size: 16px;
+      font-weight: bold;
+      text-align: center;
+      cursor: pointer;
+      text-decoration: none;
+      margin-top: 12px;
+    }
+
+    .buy-btn:hover {
+      background: #106b30;
+    }
+
+    .details-btn {
+      display: block;
+      width: 100%;
+      padding: 11px;
+      border: 1px solid #16843c;
+      border-radius: 8px;
+      color: #16843c;
+      background: white;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+
+    .investment-disclaimer {
+      background: #fff8e8;
+      border: 1px solid #ead9a8;
+      padding: 15px;
+      border-radius: 10px;
+      margin-top: 30px;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .product-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: rgba(0,0,0,0.7);
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .product-modal.active {
+      display: flex;
+    }
+
+    .modal-content {
+      background: white;
+      border-radius: 13px;
+      padding: 25px;
+      max-width: 420px;
+      width: 100%;
+      position: relative;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 10px;
+      right: 15px;
+      border: none;
+      background: none;
+      font-size: 28px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+
+<body>
+
+<header class="header">
+  <div class="container">
+    <a href="index.html" class="logo">iFarm</a>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="products.html">Products</a>
+      <a href="investment.html">Projects</a>
+      <a href="login.html">Login</a>
+      <a href="register.html">Register</a>
+    </nav>
+  </div>
+</header>
+
+<main class="products-container">
+
+  <div class="products-heading">
+    <h1>Our Farm Products</h1>
+    <p>Explore the available iFarm agricultural products and project details.</p>
+  </div>
+
+  <div class="products-grid">
+
+    <!-- PEPPER -->
+    <article class="product-card">
+      <h2>Pepper</h2>
+      <div class="product-info"><span>Product Price</span><strong>GHS 100</strong></div>
+      <div class="product-info"><span>Daily Projection</span><strong>GHS 22</strong></div>
+      <div class="product-info"><span>Duration</span><strong>35 Days</strong></div>
+      <div class="product-total"><span>35-Day Projected Total</span><strong>GHS 770</strong></div>
+      <button class="buy-btn" onclick="buyProduct('Pepper',100)">Buy Now</button>
+      <button class="details-btn" onclick="showProduct('Pepper',100,22,770)">View Details</button>
+    </article>
+
+    <!-- TOMATO -->
+    <article class="product-card">
+      <h2>Tomato</h2>
+      <div class="product-info"><span>Product Price</span><strong>GHS 200</strong></div>
+      <div class="product-info"><span>Daily Projection</span><strong>GHS 35</strong></div>
+      <div class="product-info"><span>Duration</span><strong>35 Days</strong></div>
+      <div class="product-total"><span>35-Day Projected Total</span><strong>GHS 1,225</strong></div>
+      <button class="buy-btn" onclick="buyProduct('Tomato',200)">Buy Now</button>
+      <button class="details-btn" onclick="showProduct('Tomato',200,35,1225)">View Details</button>
+    </article>
+
+    <!-- CASSAVA -->
+    <article class="product-card">
+      <h2>Cassava</h2>
+      <div class="product-info"><span>Product Price</span><strong>GHS 300</strong></div>
+      <div class="product-info"><span>Daily Projection</span><strong>GHS 43</strong></div>
+      <div class="product-info"><span>Duration</span><strong>35 Days</strong></div>
+      <div class="product-total"><span>35-Day Projected Total</span><strong>GHS 1,505</strong></div>
+      <button class="buy-btn" onclick="buyProduct('Cassava',300)">Buy Now</button>
+      <button class="details-btn" onclick="showProduct('Cassava',300,43,1505)">View Details</button>
+    </article>
+
+    <!-- MAIZE -->
+    <article class="product-card">
+      <h2>Maize</h2>
+      <div class="product-info"><span>Product Price</span><strong>GHS 500</strong></div>
+      <div class="product-info"><span>Daily Projection</span><strong>GHS 78</strong></div>
+      <div class="product-info"><span>Duration</span><strong>35 Days</strong></div>
+      <div class="product-total"><span>35-Day Projected Total</span><strong>GHS 2,730</strong></div>
+      <button class="buy-btn" onclick="buyProduct('Maize',500)">Buy Now</button>
+      <button class="details-btn" onclick="showProduct('Maize',500,78,2730)">View Details</button>
+    </article>
+
+    <!-- YAM -->
+    <article class="product-card">
+      <h2>Yam</h2>
+      <div class="product-info"><span>Product Price</span><strong>GHS 800</strong></div>
+      <div class="product-info"><span>Daily Projection</span><strong>GHS 91</strong></div>
+      <div class="product-info"><span>Duration</span><strong>35 Days</strong></div>
+      <div class="product-total"><span>35-Day Projected Total</span><strong>GHS 3,185</strong></div>
+      <button class="buy-btn" onclick="buyProduct('Yam',800)">Buy Now</button>
+      <button class="details-btn" onclick="showProduct('Yam',800,91,3185)">View Details</button>
+    </article>
+
+    <!-- RICE -->
+    <article class="product-card">
+      <h2>Rice</h2>
+      <div class="product-info"><span>Product Price</span><strong>GHS 1,000</strong></div>
+      <div class="product-info"><span>Daily Projection</span><strong>GHS 110</strong></div>
+      <div class="product-info"><span>Duration</span><strong>35 Days</strong></div>
+      <div class="product-total"><span>35-Day Projected Total</span><strong>GHS 3,850</strong></div>
+      <button class="buy-btn" onclick="buyProduct('Rice',1000)">Buy Now</button>
+      <button class="details-btn" onclick="showProduct('Rice',1000,110,3850)">View Details</button>
+    </article>
+
+    <!-- WHEAT -->
+    <article class="product-card">
+      <h2>Wheat</h2>
+      <div class="product-info"><span>Product Price</span><strong>GHS 1,200</strong></div>
+      <div class="product-info"><span>Daily Projection</span><strong>GHS 135</strong></div>
+      <div class="product-info"><span>Duration</span><strong>35 Days</strong></div>
+      <div class="product-total"><span>35-Day Projected Total</span><strong>GHS 4,725</strong></div>
+      <button class="buy-btn" onclick="buyProduct('Wheat',1200)">Buy Now</button>
+      <button class="details-btn" onclick="showProduct('Wheat',1200,135,4725)">View Details</button>
+    </article>
+
+    <!-- MIXED PRODUCE -->
+    <article class="product-card">
+      <h2>Mixed Farm Produce</h2>
+      <div class="product-info"><span>Product Price</span><strong>GHS 1,500</strong></div>
+      <div class="product-info"><span>Daily Projection</span><strong>GHS 170</strong></div>
+      <div class="product-info"><span>Duration</span><strong>35 Days</strong></div>
+      <div class="product-total"><span>35-Day Projected Total</span><strong>GHS 5,950</strong></div>
+      <button class="buy-btn" onclick="buyProduct('Mixed Farm Produce',1500)">Buy Now</button>
+      <button class="details-btn" onclick="showProduct('Mixed Farm Produce',1500,170,5950)">View Details</button>
+    </article>
+
+  </div>
+
+  <div class="investment-disclaimer">
+    <strong>Important information:</strong> Daily amounts and 35-day totals are projections based on the figures supplied, not guaranteed returns or verified farm earnings. Actual results depend on farm performance, expenses, losses and the applicable project terms. Confirm the legal and financial basis before accepting customer payments.
+  </div>
+
+</main>
+
+<!-- PRODUCT DETAILS MODAL -->
+<div class="product-modal" id="productModal">
+  <div class="modal-content">
+    <button class="modal-close" onclick="closeProduct()">×</button>
+    <h2 id="productName">Product</h2>
+    <p>Product Price: <strong id="productPrice"></strong></p>
+    <p>Daily Projection: <strong id="dailyIncome"></strong></p>
+    <p>Project Duration: <strong>35 Days</strong></p>
+    <p>35-Day Projected Total: <strong id="totalIncome"></strong></p>
+    <p class="investment-disclaimer">
+      These are projections, not guaranteed returns.
+    </p>
+    <button class="buy-btn" id="modalBuyButton">Buy Now</button>
+  </div>
+</div>
+
+<script src="js/main.js"></script>
+
+</body>
+</html>
