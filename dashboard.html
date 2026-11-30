@@ -20,7 +20,6 @@ body {
   padding-bottom: 82px;
 }
 
-/* HEADER */
 .header {
   height: 64px;
   background: #fff;
@@ -61,7 +60,6 @@ body {
   font-size: 19px;
 }
 
-/* MAIN */
 .container {
   width: 100%;
   max-width: 650px;
@@ -69,7 +67,6 @@ body {
   padding: 22px 15px 20px;
 }
 
-/* WELCOME */
 .welcome {
   margin-bottom: 24px;
 }
@@ -86,7 +83,6 @@ body {
   line-height: 1.5;
 }
 
-/* BALANCE CARD */
 .balance-card {
   position: relative;
   overflow: hidden;
@@ -134,7 +130,6 @@ body {
   margin-bottom: 20px;
 }
 
-/* BUTTONS */
 .balance-actions {
   display: flex;
   gap: 10px;
@@ -164,7 +159,6 @@ body {
   opacity: 0.8;
 }
 
-/* STAT CARDS */
 .stats-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -197,39 +191,6 @@ body {
   color: #185438;
 }
 
-/* LOWER SECTIONS */
-.section {
-  background: white;
-  border: 1px solid #e3ebe5;
-  border-radius: 13px;
-  padding: 18px;
-  margin-bottom: 15px;
-}
-
-.section h3 {
-  font-size: 16px;
-  margin-bottom: 10px;
-}
-
-.section p {
-  color: #87958b;
-  font-size: 12px;
-  line-height: 1.6;
-}
-
-.logout-btn {
-  margin-top: 15px;
-  background: #185438;
-  color: white;
-  border: none;
-  border-radius: 8px;
-  padding: 11px 17px;
-  font-size: 13px;
-  font-weight: bold;
-  cursor: pointer;
-}
-
-/* BOTTOM NAVIGATION */
 .bottom-nav {
   position: fixed;
   bottom: 0;
@@ -266,7 +227,6 @@ body {
   color: #c99725;
 }
 
-/* SMALL PHONES */
 @media (max-width: 360px) {
   .header h1 {
     font-size: 16px;
@@ -294,7 +254,6 @@ body {
 
 <body>
 
-<!-- HEADER -->
 <header class="header">
   <h1>Dashboard Overview</h1>
   <div class="header-icons">
@@ -305,13 +264,11 @@ body {
 
 <main class="container">
 
-  <!-- WELCOME -->
   <section class="welcome">
     <h2 id="customerName">Hello, Customer 👋</h2>
     <p>Welcome to your personal iFarm account.</p>
   </section>
 
-  <!-- ACCOUNT BALANCE -->
   <section class="balance-card">
     <div class="balance-content">
       <p class="balance-label">Available Account Balance</p>
@@ -327,8 +284,8 @@ body {
     </div>
   </section>
 
-  <!-- DASHBOARD CARDS -->
   <section class="stats-grid">
+
     <div class="stat-card">
       <div class="stat-icon">🛒</div>
       <p class="stat-label">Total Purchases</p>
@@ -352,39 +309,19 @@ body {
       <p class="stat-label">Transactions</p>
       <h3 class="stat-value">0</h3>
     </div>
-  </section>
 
-  <!-- PROJECTS -->
-  <section class="section" id="projects">
-    <h3>My Projects</h3>
-    <p>Your farming projects will appear here.</p>
-  </section>
-
-  <!-- HISTORY -->
-  <section class="section" id="history">
-    <h3>Recent Transactions</h3>
-    <p>Your transaction history will appear here.</p>
-  </section>
-
-  <!-- PROFILE -->
-  <section class="section" id="profile">
-    <h3>My Profile</h3>
-    <p id="profileName">Loading your name...</p>
-    <p id="profileEmail">Loading your email...</p>
-    <p id="profilePhone">Loading your phone number...</p>
-    <button class="logout-btn" id="logoutBtn">Sign Out</button>
   </section>
 
 </main>
 
-<!-- BOTTOM NAVIGATION -->
 <nav class="bottom-nav">
+
   <a href="dashboard.html" class="nav-item active">
     <span class="nav-icon">⌂</span>
     <span>Home</span>
   </a>
 
-  <a href="#projects" class="nav-item">
+  <a href="projects.html" class="nav-item">
     <span class="nav-icon">🌱</span>
     <span>Projects</span>
   </a>
@@ -394,15 +331,16 @@ body {
     <span>Products</span>
   </a>
 
-  <a href="#history" class="nav-item">
+  <a href="history.html" class="nav-item">
     <span class="nav-icon">▤</span>
     <span>History</span>
   </a>
 
-  <a href="#profile" class="nav-item">
+  <a href="profile.html" class="nav-item">
     <span class="nav-icon">◉</span>
     <span>Profile</span>
   </a>
+
 </nav>
 
 <script>
@@ -420,10 +358,6 @@ import { supabase } from "./js/supabase.js";
 
 const customerName = document.getElementById("customerName");
 const profileInitial = document.getElementById("profileInitial");
-const profileName = document.getElementById("profileName");
-const profileEmail = document.getElementById("profileEmail");
-const profilePhone = document.getElementById("profilePhone");
-const logoutBtn = document.getElementById("logoutBtn");
 
 async function loadCustomer() {
   const { data: sessionData, error: sessionError } =
@@ -444,13 +378,11 @@ async function loadCustomer() {
   }
 
   const user = userData.user;
-
   let fullName = user.user_metadata?.full_name || "Customer";
-  let phone = user.user_metadata?.phone || "Not provided";
 
   const { data: profile, error: profileError } = await supabase
     .from("profiles")
-    .select("full_name, phone")
+    .select("full_name")
     .eq("id", user.id)
     .maybeSingle();
 
@@ -458,33 +390,13 @@ async function loadCustomer() {
     console.error("Profile loading error:", profileError.message);
   }
 
-  if (profile) {
-    fullName = profile.full_name || fullName;
-    phone = profile.phone || phone;
+  if (profile?.full_name) {
+    fullName = profile.full_name;
   }
 
   customerName.textContent = "Hello, " + fullName + " 👋";
   profileInitial.textContent = fullName.charAt(0).toUpperCase();
-  profileName.textContent = "Name: " + fullName;
-  profileEmail.textContent = "Email: " + user.email;
-  profilePhone.textContent = "Phone: " + phone;
 }
-
-logoutBtn.addEventListener("click", async () => {
-  logoutBtn.disabled = true;
-  logoutBtn.textContent = "Signing Out...";
-
-  const { error } = await supabase.auth.signOut();
-
-  if (error) {
-    alert("Could not sign out. Please try again.");
-    logoutBtn.disabled = false;
-    logoutBtn.textContent = "Sign Out";
-    return;
-  }
-
-  window.location.replace("login.html");
-});
 
 loadCustomer();
 </script>
