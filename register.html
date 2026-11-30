@@ -90,6 +90,7 @@
       margin-top: 8px;
     }
     .submit-btn:hover { background: #106b30; }
+    .submit-btn:disabled { opacity: .65; cursor: wait; }
     .message {
       display: none;
       background: #fff6df;
@@ -127,7 +128,6 @@
   </style>
 </head>
 <body>
-
   <main class="register-card">
     <div class="logo">iFarm<span style="color:#d4a72c">.</span></div>
     <p class="subtitle">Growing Agriculture. Creating Opportunities.</p>
@@ -171,11 +171,8 @@
         By creating an account, you acknowledge that account registration and any project participation are subject to the applicable terms and privacy policy.
       </p>
 
-      <button type="submit" class="submit-btn">Create My Account</button>
-
-      <div class="message" id="message">
-        The account registration system is not connected yet. No account or password has been saved.
-      </div>
+      <button type="submit" class="submit-btn" id="submitBtn">Create My Account</button>
+      <div class="message" id="message" role="status"></div>
     </form>
 
     <p class="bottom">
@@ -189,7 +186,6 @@
   <script>
     function togglePassword(id, button) {
       const field = document.getElementById(id);
-
       if (field.type === "password") {
         field.type = "text";
         button.textContent = "Hide";
@@ -198,21 +194,75 @@
         button.textContent = "Show";
       }
     }
+  </script>
 
-    document.getElementById("registerForm").addEventListener("submit", function(e) {
-      e.preventDefault();
+  <script type="module">
+    import { supabase } from "./js/supabase.js";
 
+    const form = document.getElementById("registerForm");
+    const message = document.getElementById("message");
+    const submitBtn = document.getElementById("submitBtn");
+
+    function showMessage(text, isError = false) {
+      message.textContent = text;
+      message.style.display = "block";
+      message.style.background = isError ? "#ffe8e8" : "#fff6df";
+      message.style.color = isError ? "#9b2020" : "#755514";
+    }
+
+    const { data: sessionData } = await supabase.auth.getSession();
+
+    if (sessionData.session) {
+      window.location.replace("dashboard.html");
+    }
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      const fullName = document.getElementById("fullname").value.trim();
+      const email = document.getElementById("email").value.trim();
+      const phone = document.getElementById("phone").value.trim();
       const password = document.getElementById("password").value;
       const confirmPassword = document.getElementById("confirmPassword").value;
 
       if (password !== confirmPassword) {
-        alert("Your passwords do not match.");
+        showMessage("Your passwords do not match.", true);
         return;
       }
 
-      document.getElementById("message").style.display = "block";
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Creating Account...";
+      message.style.display = "none";
+
+      try {
+        const { data, error } = await supabase.auth.signUp({
+          email,
+          password,
+          options: {
+            data: {
+              full_name: fullName,
+              phone: phone
+            },
+            emailRedirectTo: window.location.origin + "/login.html"
+          }
+        });
+
+        if (error) throw error;
+
+        if (data.session) {
+          showMessage("Your account has been created successfully. Redirecting to your dashboard...");
+          window.location.replace("dashboard.html");
+        } else {
+          showMessage("Your registration was submitted. Please check your email and click the confirmation link before signing in.");
+          submitBtn.disabled = false;
+          submitBtn.textContent = "Create My Account";
+        }
+      } catch (error) {
+        showMessage(error.message || "Registration failed. Please try again.", true);
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Create My Account";
+      }
     });
   </script>
-
 </body>
 </html>
