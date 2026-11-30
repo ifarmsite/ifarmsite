@@ -5,8 +5,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>iFarm | Farm Products</title>
+
   <style>
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+    }
+
     body {
       margin: 0;
       padding: 16px;
@@ -14,41 +18,49 @@
       color: #202820;
       font-family: Arial, sans-serif;
     }
+
     .header {
       max-width: 650px;
       margin: 0 auto 18px;
     }
+
     .header h2 {
       margin: 0 0 5px;
       color: #176b35;
     }
+
     .header p {
       margin: 0;
       color: #687368;
       font-size: 14px;
     }
+
     .product-list {
       max-width: 650px;
       margin: auto;
       display: grid;
       gap: 16px;
     }
+
     .product-card {
       background: white;
       border-radius: 13px;
       padding: 14px;
       box-shadow: 0 2px 10px rgba(0,0,0,.07);
     }
+
     .product-code {
       font-weight: 700;
       color: #176b35;
       margin-bottom: 11px;
     }
+
     .product-main {
       display: flex;
       gap: 13px;
       align-items: flex-start;
     }
+
     .product-image {
       width: 112px;
       height: 112px;
@@ -57,15 +69,18 @@
       border-radius: 9px;
       background: #edf2ed;
     }
+
     .product-details {
       flex: 1;
       min-width: 0;
     }
+
     .product-name {
       font-size: 17px;
       font-weight: 700;
       margin: 0 0 9px;
     }
+
     .detail-row {
       display: flex;
       justify-content: space-between;
@@ -74,8 +89,15 @@
       border-bottom: 1px solid #edf0ed;
       font-size: 13px;
     }
-    .detail-row span:first-child { color: #687368; }
-    .detail-row strong { text-align: right; }
+
+    .detail-row span:first-child {
+      color: #687368;
+    }
+
+    .detail-row strong {
+      text-align: right;
+    }
+
     .buy-button {
       display: block;
       width: 100%;
@@ -89,6 +111,7 @@
       font-weight: 700;
       cursor: pointer;
     }
+
     .disclaimer {
       max-width: 650px;
       margin: 18px auto;
@@ -96,12 +119,20 @@
       line-height: 1.5;
       color: #697369;
     }
+
     @media (max-width: 380px) {
-      .product-image { width: 90px; height: 90px; }
-      .detail-row { font-size: 12px; }
+      .product-image {
+        width: 90px;
+        height: 90px;
+      }
+
+      .detail-row {
+        font-size: 12px;
+      }
     }
   </style>
 </head>
+
 <body>
 
   <header class="header">
@@ -147,7 +178,7 @@
         daily: 25,
         duration: 180,
         total: 4500,
-        image: "https://images.unsplash.com/photo-1596097635121-14b63b7a0c19?w=1000"
+        image: "https://upload.wikimedia.org/wikipedia/commons/8/80/Cassava_roots.jpg"
       },
       {
         code: "FM-04",
@@ -187,7 +218,7 @@
         daily: 70,
         duration: 180,
         total: 12600,
-        image: "https://images.unsplash.com/photo-1501436513145-30f24e19fcc4?w=1000"
+        image: "https://upload.wikimedia.org/wikipedia/commons/5/57/Field_of_wheat.jpg"
       },
       {
         code: "FM-08",
@@ -252,7 +283,9 @@
           </div>
         </div>
 
-        <button class="buy-button" type="button"
+        <button
+          class="buy-button"
+          type="button"
           onclick="buyProduct('${product.code}')">
           Buy
         </button>
@@ -262,7 +295,10 @@
     });
 
     function buyProduct(code) {
-      alert("Purchase for " + code + " is not yet connected to a payment system.");
+      alert(
+        "Purchase for " + code +
+        " is not yet connected to a payment system."
+      );
     }
   </script>
 
