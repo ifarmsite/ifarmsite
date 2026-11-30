@@ -2,366 +2,198 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#125c32">
-  <title>Create Account | iFarm</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#123b20">
+<title>Sign Up | iFarm</title>
 
-  <style>
-    * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      min-height: 100vh;
-      font-family: Arial, sans-serif;
-      background: #f2f8f1;
-      color: #173b27;
-    }
-
-    .page {
-      min-height: 100vh;
-      display: grid;
-      grid-template-columns: 1.05fr .95fr;
-    }
-
-    .visual {
-      position: relative;
-      min-height: 100vh;
-      padding: 45px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      color: white;
-      background:
-        linear-gradient(180deg, rgba(0,30,12,.25), rgba(0,35,15,.88)),
-        url("https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1600&q=85")
-        center/cover no-repeat;
-    }
-
-    .brand {
-      font-size: 30px;
-      font-weight: 900;
-      letter-spacing: -1px;
-    }
-
-    .brand span { color: #a9ed83; }
-
-    .visual-content {
-      max-width: 550px;
-      margin-bottom: 35px;
-    }
-
-    .visual-content h1 {
-      font-size: clamp(38px, 5vw, 65px);
-      line-height: 1.08;
-      margin: 0 0 18px;
-    }
-
-    .visual-content p {
-      font-size: 17px;
-      line-height: 1.7;
-      color: #e7f5e6;
-    }
-
-    .produce {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-top: 28px;
-    }
-
-    .produce img {
-      width: 100px;
-      height: 90px;
-      object-fit: cover;
-      border-radius: 13px;
-      border: 2px solid rgba(255,255,255,.75);
-    }
-
-    .visual-footer {
-      font-size: 13px;
-      color: #e4f4e1;
-    }
-
-    .form-area {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      padding: 30px 20px;
-    }
-
-    .form-card {
-      width: 100%;
-      max-width: 470px;
-      background: white;
-      border-radius: 22px;
-      padding: 34px;
-      box-shadow: 0 15px 50px rgba(25,70,35,.09);
-    }
-
-    .mobile-brand {
-      display: none;
-      font-size: 27px;
-      font-weight: 900;
-      color: #176b38;
-      margin-bottom: 22px;
-    }
-
-    h2 {
-      font-size: 29px;
-      margin: 0 0 9px;
-    }
-
-    .subtitle {
-      color: #758477;
-      line-height: 1.6;
-      margin-bottom: 20px;
-    }
-
-    label {
-      display: block;
-      font-weight: 700;
-      font-size: 13px;
-      margin: 13px 0 7px;
-    }
-
-    input {
-      width: 100%;
-      padding: 14px;
-      border: 1px solid #dce8dc;
-      border-radius: 10px;
-      font-size: 14px;
-      outline: none;
-      background: #fbfdfb;
-    }
-
-    input:focus {
-      border-color: #26954e;
-      box-shadow: 0 0 0 3px rgba(38,149,78,.1);
-    }
-
-    .submit {
-      width: 100%;
-      border: 0;
-      padding: 16px;
-      border-radius: 10px;
-      background: #176b38;
-      color: white;
-      font-size: 15px;
-      font-weight: bold;
-      cursor: pointer;
-      margin-top: 22px;
-    }
-
-    .submit:hover { background: #10552c; }
-    .submit:disabled { opacity: .6; cursor: wait; }
-
-    .message {
-      margin-top: 14px;
-      font-size: 14px;
-      line-height: 1.5;
-      overflow-wrap: anywhere;
-    }
-
-    .login {
-      text-align: center;
-      margin-top: 22px;
-      font-size: 14px;
-      color: #718073;
-    }
-
-    a {
-      color: #178044;
-      font-weight: bold;
-      text-decoration: none;
-    }
-
-    .bottom-note {
-      text-align: center;
-      font-size: 12px;
-      color: #9aa79b;
-      margin-top: 23px;
-    }
-
-    @media(max-width: 850px) {
-      .page { grid-template-columns: 1fr; }
-      .visual { min-height: 340px; padding: 25px; }
-      .visual-content { margin: 50px 0 10px; }
-      .visual-content h1 { font-size: 38px; }
-      .visual-content p { font-size: 14px; }
-      .produce img { width: 75px; height: 65px; }
-      .visual-footer { display: none; }
-      .form-area { padding: 24px 15px; }
-      .form-card { padding: 26px 21px; }
-      .mobile-brand { display: block; }
-    }
-
-    @media(max-width: 380px) {
-      .visual-content h1 { font-size: 32px; }
-    }
-  </style>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;font-family:Arial,sans-serif}
+body{
+ min-height:100vh;min-height:100svh;
+ display:flex;align-items:center;justify-content:center;
+ padding:14px;
+ background:
+ linear-gradient(rgba(3,28,12,.72),rgba(3,35,15,.65)),
+ url("https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=2000&q=90")
+ center/cover no-repeat;
+ color:white;
+}
+.container{width:100%;max-width:430px;text-align:center}
+.logo{font-size:34px;font-weight:900;margin-bottom:4px}
+.logo span{color:#a9ef78}
+.tagline{font-size:12px;color:#e5f2df;margin-bottom:15px}
+.card{
+ padding:23px 25px;
+ background:rgba(255,255,255,.15);
+ border:1px solid rgba(255,255,255,.35);
+ border-radius:20px;
+ backdrop-filter:blur(16px);
+ -webkit-backdrop-filter:blur(16px);
+ box-shadow:0 15px 45px #0005;
+ text-align:left;
+}
+h1{text-align:center;font-size:25px;margin:0 0 6px}
+.intro{text-align:center;color:#e7efe4;font-size:12px;margin:0 0 15px}
+label{display:block;font-size:12px;font-weight:bold;margin:11px 0 5px}
+input{
+ width:100%;height:42px;padding:0 12px;
+ border:1px solid #ffffff99;border-radius:9px;
+ background:#ffffffed;color:#183b23;font-size:14px;
+ outline:none;
+}
+input:focus{border-color:#a9ef78;box-shadow:0 0 0 3px #a9ef7830}
+.submit{
+ width:100%;height:47px;margin-top:17px;
+ border:0;border-radius:9px;
+ background:#75c747;color:#14341b;
+ font-size:14px;font-weight:900;cursor:pointer;
+}
+.submit:hover{background:#91df61}
+.submit:disabled{opacity:.65;cursor:wait}
+.message{font-size:12px;line-height:1.5;margin-top:11px;overflow-wrap:anywhere}
+.switch{text-align:center;font-size:13px;margin-top:17px;color:#f0f4ed}
+a{color:#c5ff9e;font-weight:bold;text-decoration:none}
+.footer{font-size:11px;color:#e1e9dc;margin-top:13px}
+@media(max-height:700px){
+ body{align-items:flex-start;padding-top:8px;padding-bottom:8px}
+ .logo{font-size:28px}
+ .tagline{margin-bottom:8px}
+ .card{padding:15px 20px}
+ h1{font-size:22px}
+ .intro{margin-bottom:9px}
+ label{margin:8px 0 4px}
+ input{height:38px}
+ .submit{height:42px;margin-top:12px}
+ .switch{margin-top:11px}
+ .footer{margin-top:8px}
+}
+</style>
 </head>
 
 <body>
-<div class="page">
+<div class="container">
 
-  <section class="visual">
-    <div class="brand">i<span>Farm</span> 🌱</div>
+ <div class="logo">i<span>Farm</span> 🌱</div>
+ <div class="tagline">Growing Agriculture. Creating Opportunities.</div>
 
-    <div class="visual-content">
-      <h1>Be Part of the Future of Agriculture.</h1>
-      <p>
-        Join iFarm and discover a world of agricultural
-        opportunities. Create your account and get started.
-      </p>
+ <div class="card">
+  <h1>Create Your Account</h1>
+  <p class="intro">Join iFarm and get started today.</p>
 
-      <div class="produce">
-        <img src="https://images.unsplash.com/photo-1518977676601-b53f82aba655?auto=format&fit=crop&w=300&q=80" alt="Fresh potatoes">
-        <img src="https://images.unsplash.com/photo-1547514701-42782101795e?auto=format&fit=crop&w=300&q=80" alt="Fresh fruits">
-        <img src="https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=300&q=80" alt="Fresh vegetables">
-      </div>
-    </div>
+  <form id="registerForm">
 
-    <div class="visual-footer">
-      © 2026 iFarm. Growing a better future.
-    </div>
-  </section>
+   <label for="fullname">Full Name</label>
+   <input id="fullname" type="text"
+    placeholder="Enter your full name"
+    autocomplete="name" required>
 
-  <main class="form-area">
-    <div class="form-card">
+   <label for="email">Email Address</label>
+   <input id="email" type="email"
+    placeholder="Enter your email address"
+    autocomplete="email" required>
 
-      <div class="mobile-brand">iFarm 🌱</div>
+   <label for="phone">Phone Number</label>
+   <input id="phone" type="tel"
+    placeholder="Enter your phone number"
+    autocomplete="tel" required>
 
-      <h2>Create Your Account</h2>
-      <p class="subtitle">
-        Join iFarm today. Fill in your details below.
-      </p>
+   <label for="password">Create Password</label>
+   <input id="password" type="password"
+    placeholder="At least 6 characters"
+    autocomplete="new-password" minlength="6" required>
 
-      <form id="registerForm">
+   <label for="confirmPassword">Confirm Password</label>
+   <input id="confirmPassword" type="password"
+    placeholder="Enter password again"
+    autocomplete="new-password" minlength="6" required>
 
-        <label for="fullname">Full Name</label>
-        <input id="fullname" type="text"
-          placeholder="Enter your full name"
-          autocomplete="name" required>
+   <button type="submit" class="submit" id="submitBtn">
+    CREATE MY iFARM ACCOUNT
+   </button>
 
-        <label for="email">Email Address</label>
-        <input id="email" type="email"
-          placeholder="Enter your email"
-          autocomplete="email" required>
+   <div class="message" id="message" role="status" aria-live="polite"></div>
+  </form>
 
-        <label for="phone">Phone Number</label>
-        <input id="phone" type="tel"
-          placeholder="Enter your phone number"
-          autocomplete="tel" required>
+  <div class="switch">
+   Already have an account?
+   <a href="login.html">Login</a>
+  </div>
+ </div>
 
-        <label for="password">Create Password</label>
-        <input id="password" type="password"
-          placeholder="Create a strong password"
-          autocomplete="new-password"
-          minlength="6" required>
-
-        <label for="confirmPassword">Confirm Password</label>
-        <input id="confirmPassword" type="password"
-          placeholder="Enter your password again"
-          autocomplete="new-password"
-          minlength="6" required>
-
-        <button type="submit" class="submit" id="submitBtn">
-          CREATE MY iFARM ACCOUNT
-        </button>
-
-        <div class="message" id="message" role="status" aria-live="polite"></div>
-      </form>
-
-      <div class="login">
-        Already have an account?
-        <a href="login.html">Login Here</a>
-      </div>
-
-      <div class="bottom-note">
-        Secure registration with iFarm.
-      </div>
-
-    </div>
-  </main>
-
+ <div class="footer">© 2026 iFarm. Growing a better future.</div>
 </div>
 
 <script type="module">
-  import { supabase } from "./js/supabase.js";
+import { supabase } from "./js/supabase.js";
 
-  const registerForm = document.getElementById("registerForm");
-  const fullname = document.getElementById("fullname");
-  const email = document.getElementById("email");
-  const phone = document.getElementById("phone");
-  const password = document.getElementById("password");
-  const confirmPassword = document.getElementById("confirmPassword");
-  const submitBtn = document.getElementById("submitBtn");
-  const message = document.getElementById("message");
+const form = document.getElementById("registerForm");
+const fullname = document.getElementById("fullname");
+const email = document.getElementById("email");
+const phone = document.getElementById("phone");
+const password = document.getElementById("password");
+const confirmPassword = document.getElementById("confirmPassword");
+const submitBtn = document.getElementById("submitBtn");
+const message = document.getElementById("message");
 
-  function showMessage(text, success = false) {
-    message.textContent = text;
-    message.style.color = success ? "#168044" : "#d12e2e";
+function showMessage(text, success=false) {
+ message.textContent = text;
+ message.style.color = success ? "#c5ffad" : "#ffe0df";
+}
+
+form.addEventListener("submit", async (event) => {
+ event.preventDefault();
+
+ if(password.value !== confirmPassword.value) {
+  showMessage("Your passwords do not match.");
+  return;
+ }
+
+ if(password.value.length < 6) {
+  showMessage("Password must contain at least 6 characters.");
+  return;
+ }
+
+ submitBtn.disabled = true;
+ submitBtn.textContent = "CREATING ACCOUNT...";
+ showMessage("");
+
+ try {
+  const {data,error} = await supabase.auth.signUp({
+   email: email.value.trim(),
+   password: password.value,
+   options: {
+    data: {
+     full_name: fullname.value.trim(),
+     phone: phone.value.trim()
+    }
+   }
+  });
+
+  if(error) throw error;
+
+  if(!data.session) {
+   showMessage(
+    "Account created, but email confirmation is still required. Check your Supabase email settings."
+   );
+   submitBtn.disabled = false;
+   submitBtn.textContent = "CREATE MY iFARM ACCOUNT";
+   return;
   }
 
-  registerForm.addEventListener("submit", async (event) => {
-    event.preventDefault();
+  showMessage("Account created successfully! Welcome to iFarm.",true);
 
-    const name = fullname.value.trim();
-    const userEmail = email.value.trim();
-    const userPhone = phone.value.trim();
-    const userPassword = password.value;
+  setTimeout(() => {
+   window.location.href = "dashboard.html";
+  },1000);
 
-    if (userPassword !== confirmPassword.value) {
-      showMessage("Your passwords do not match.");
-      return;
-    }
-
-    if (userPassword.length < 6) {
-      showMessage("Your password must contain at least 6 characters.");
-      return;
-    }
-
-    submitBtn.disabled = true;
-    submitBtn.textContent = "CREATING ACCOUNT...";
-    showMessage("");
-
-    try {
-      const { data, error } = await supabase.auth.signUp({
-        email: userEmail,
-        password: userPassword,
-        options: {
-          data: {
-            full_name: name,
-            phone: userPhone
-          },
-          emailRedirectTo: window.location.origin + "/login.html"
-        }
-      });
-
-      if (error) throw error;
-
-      if (data.session) {
-        showMessage("Account created successfully. Opening your dashboard...", true);
-        window.location.href = "dashboard.html";
-        return;
-      }
-
-      showMessage(
-        "Account created! Please check your email to confirm your account before logging in.",
-        true
-      );
-
-      registerForm.reset();
-      submitBtn.disabled = false;
-      submitBtn.textContent = "CREATE MY iFARM ACCOUNT";
-
-    } catch (error) {
-      showMessage(error.message || "Registration failed. Please try again.");
-      submitBtn.disabled = false;
-      submitBtn.textContent = "CREATE MY iFARM ACCOUNT";
-    }
-  });
+ } catch(error) {
+  showMessage(error.message || "Registration failed.");
+  submitBtn.disabled = false;
+  submitBtn.textContent = "CREATE MY iFARM ACCOUNT";
+ }
+});
 </script>
 </body>
 </html>
