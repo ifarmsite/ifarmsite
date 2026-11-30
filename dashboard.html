@@ -272,7 +272,11 @@ body {
   <section class="balance-card">
     <div class="balance-content">
       <p class="balance-label">Available Account Balance</p>
-      <div class="balance-amount">GHS 0.00</div>
+
+      <div class="balance-amount" id="walletBalance">
+        GHS 0.00
+      </div>
+
       <p class="balance-note">
         Your verified account balance will appear here.
       </p>
@@ -358,6 +362,38 @@ import { supabase } from "./js/supabase.js";
 
 const customerName = document.getElementById("customerName");
 const profileInitial = document.getElementById("profileInitial");
+const walletBalance = document.getElementById("walletBalance");
+
+let currentUserId = null;
+
+function displayBalance(amount) {
+  const balance = Number(amount);
+
+  walletBalance.textContent = "GHS " +
+    (Number.isFinite(balance) ? balance : 0).toLocaleString("en-GH", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    });
+}
+
+// Read the balance from the same wallets table
+// that the admin dashboard updates.
+async function loadWalletBalance() {
+  if (!currentUserId) return;
+
+  const { data, error } = await supabase
+    .from("wallets")
+    .select("balance")
+    .eq("user_id", currentUserId)
+    .maybeSingle();
+
+  if (error) {
+    console.error("Wallet balance loading error:", error.message);
+    return;
+  }
+
+  displayBalance(data?.balance ?? 0);
+}
 
 async function loadCustomer() {
   const { data: sessionData, error: sessionError } =
@@ -378,6 +414,8 @@ async function loadCustomer() {
   }
 
   const user = userData.user;
+  currentUserId = user.id;
+
   let fullName = user.user_metadata?.full_name || "Customer";
 
   const { data: profile, error: profileError } = await supabase
@@ -396,6 +434,19 @@ async function loadCustomer() {
 
   customerName.textContent = "Hello, " + fullName + " 👋";
   profileInitial.textContent = fullName.charAt(0).toUpperCase();
+
+  // Load the user's actual wallet balance.
+  await loadWalletBalance();
+
+  // Refresh the balance automatically every 10 seconds.
+  setInterval(loadWalletBalance, 10000);
+
+  // Refresh immediately when the user returns to this page.
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) {
+      loadWalletBalance();
+    }
+  });
 }
 
 loadCustomer();
