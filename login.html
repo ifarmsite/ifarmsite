@@ -4,261 +4,361 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#125c32">
   <title>Login | iFarm</title>
+
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * { box-sizing: border-box; }
+
     body {
-      font-family: Arial, sans-serif;
+      margin: 0;
       min-height: 100vh;
-      background: linear-gradient(135deg, #073d20, #16843c);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
+      font-family: Arial, sans-serif;
+      background: #f2f8f1;
+      color: #173b27;
     }
-    .login-card {
-      background: #fff;
+
+    .page {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+    }
+
+    .visual {
+      position: relative;
+      min-height: 100vh;
+      padding: 45px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      color: white;
+      background:
+        linear-gradient(180deg, rgba(0,30,12,.25), rgba(0,35,15,.88)),
+        url("https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1600&q=85")
+        center/cover no-repeat;
+    }
+
+    .brand {
+      font-size: 30px;
+      font-weight: 900;
+      letter-spacing: -1px;
+    }
+
+    .brand span { color: #a9ed83; }
+
+    .visual-content {
+      max-width: 550px;
+      margin-bottom: 35px;
+    }
+
+    .visual-content h1 {
+      font-size: clamp(38px, 5vw, 65px);
+      line-height: 1.08;
+      margin: 0 0 18px;
+    }
+
+    .visual-content p {
+      font-size: 17px;
+      line-height: 1.7;
+      color: #e7f5e6;
+    }
+
+    .produce {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 28px;
+    }
+
+    .produce img {
+      width: 100px;
+      height: 90px;
+      object-fit: cover;
+      border-radius: 13px;
+      border: 2px solid rgba(255,255,255,.75);
+    }
+
+    .visual-footer {
+      font-size: 13px;
+      color: #e4f4e1;
+    }
+
+    .form-area {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 35px 22px;
+    }
+
+    .form-card {
       width: 100%;
       max-width: 440px;
-      padding: 38px 30px;
-      border-radius: 20px;
-      box-shadow: 0 15px 45px rgba(0,0,0,.2);
+      background: white;
+      border-radius: 22px;
+      padding: 38px;
+      box-shadow: 0 15px 50px rgba(25,70,35,.09);
     }
-    .logo {
-      text-align: center;
-      color: #16843c;
-      font-size: 34px;
-      font-weight: 800;
-      margin-bottom: 8px;
-    }
-    .subtitle {
-      text-align: center;
-      color: #718075;
-      margin-bottom: 30px;
-      font-size: 14px;
-    }
-    h2 {
-      color: #173b25;
-      margin-bottom: 8px;
-      font-size: 25px;
-    }
-    .welcome {
-      color: #78847b;
+
+    .mobile-brand {
+      display: none;
+      font-size: 27px;
+      font-weight: 900;
+      color: #176b38;
       margin-bottom: 25px;
-      font-size: 14px;
     }
+
+    h2 {
+      font-size: 30px;
+      margin: 0 0 10px;
+    }
+
+    .subtitle {
+      color: #758477;
+      line-height: 1.6;
+      margin-bottom: 28px;
+    }
+
     label {
       display: block;
-      color: #304c38;
-      font-size: 14px;
-      font-weight: bold;
-      margin-bottom: 8px;
+      font-weight: 700;
+      font-size: 13px;
+      margin: 17px 0 8px;
     }
-    .field { margin-bottom: 20px; }
+
     input {
       width: 100%;
-      padding: 14px;
-      border: 1px solid #dce6de;
-      border-radius: 9px;
-      outline: none;
+      padding: 15px;
+      border: 1px solid #dce8dc;
+      border-radius: 10px;
       font-size: 15px;
+      outline: none;
+      background: #fbfdfb;
     }
-    input:focus { border-color: #16843c; }
-    .password-wrap { position: relative; }
-    .password-wrap input { padding-right: 65px; }
-    .toggle {
-      position: absolute;
-      right: 12px;
-      top: 50%;
-      transform: translateY(-50%);
-      border: none;
-      background: none;
-      color: #16843c;
-      cursor: pointer;
-      font-weight: bold;
+
+    input:focus {
+      border-color: #26954e;
+      box-shadow: 0 0 0 3px rgba(38,149,78,.1);
     }
+
     .forgot {
       display: block;
       text-align: right;
-      color: #16843c;
-      text-decoration: none;
+      margin: 12px 0 20px;
+      color: #198044;
       font-size: 13px;
-      margin-top: -8px;
-      margin-bottom: 22px;
+      cursor: pointer;
       border: none;
       background: none;
-      cursor: pointer;
       width: 100%;
     }
-    .submit-btn {
+
+    .submit {
       width: 100%;
-      padding: 15px;
-      background: #16843c;
+      border: 0;
+      padding: 16px;
+      border-radius: 10px;
+      background: #176b38;
       color: white;
-      border: none;
-      border-radius: 9px;
       font-size: 16px;
       font-weight: bold;
       cursor: pointer;
+      transition: .2s;
     }
-    .submit-btn:hover { background: #106b30; }
-    .submit-btn:disabled { opacity: .65; cursor: wait; }
+
+    .submit:hover { background: #10552c; }
+    .submit:disabled { opacity: .6; cursor: wait; }
+
     .message {
-      display: none;
-      background: #fff6df;
-      color: #755514;
-      padding: 12px;
-      border-radius: 8px;
       margin-top: 15px;
-      font-size: 13px;
-      line-height: 1.5;
-    }
-    .bottom {
-      text-align: center;
-      margin-top: 25px;
-      color: #718075;
       font-size: 14px;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
     }
-    .bottom a {
-      color: #16843c;
+
+    .signup {
+      margin-top: 25px;
+      text-align: center;
+      font-size: 14px;
+      color: #718073;
+    }
+
+    a {
+      color: #178044;
       font-weight: bold;
       text-decoration: none;
     }
-    .back {
-      display: block;
+
+    .bottom-note {
       text-align: center;
-      margin-top: 22px;
-      color: #16843c;
-      text-decoration: none;
-      font-size: 13px;
+      font-size: 12px;
+      color: #9aa79b;
+      margin-top: 28px;
+    }
+
+    @media(max-width: 850px) {
+      .page { grid-template-columns: 1fr; }
+      .visual { min-height: 360px; padding: 25px; }
+      .visual-content { margin: 55px 0 10px; }
+      .visual-content h1 { font-size: 38px; }
+      .visual-content p { font-size: 14px; }
+      .produce img { width: 75px; height: 65px; }
+      .visual-footer { display: none; }
+      .form-area { padding: 25px 16px; }
+      .form-card { padding: 27px 22px; }
+      .mobile-brand { display: block; }
+    }
+
+    @media(max-width: 380px) {
+      .visual { min-height: 330px; }
+      .visual-content h1 { font-size: 32px; }
     }
   </style>
 </head>
+
 <body>
-  <main class="login-card">
-    <div class="logo">iFarm<span style="color:#d4a72c">.</span></div>
-    <p class="subtitle">Growing Agriculture. Creating Opportunities.</p>
+<div class="page">
 
-    <h2>Welcome Back!</h2>
-    <p class="welcome">Sign in to access your iFarm account.</p>
+  <section class="visual">
+    <div class="brand">i<span>Farm</span> 🌱</div>
 
-    <form id="loginForm">
-      <div class="field">
+    <div class="visual-content">
+      <h1>Growing Agriculture. Creating Opportunities.</h1>
+      <p>
+        Welcome to iFarm. Explore agricultural opportunities
+        and be part of a brighter, greener future.
+      </p>
+
+      <div class="produce">
+        <img src="https://images.unsplash.com/photo-1518977676601-b53f82aba655?auto=format&fit=crop&w=300&q=80" alt="Fresh potatoes">
+        <img src="https://images.unsplash.com/photo-1547514701-42782101795e?auto=format&fit=crop&w=300&q=80" alt="Fresh fruit">
+        <img src="https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=300&q=80" alt="Fresh vegetables">
+      </div>
+    </div>
+
+    <div class="visual-footer">
+      © 2026 iFarm. Growing a better future.
+    </div>
+  </section>
+
+  <main class="form-area">
+    <div class="form-card">
+
+      <div class="mobile-brand">iFarm 🌱</div>
+
+      <h2>Welcome Back!</h2>
+      <p class="subtitle">
+        Login to your iFarm account to continue.
+      </p>
+
+      <form id="loginForm">
         <label for="email">Email Address</label>
-        <input type="email" id="email" placeholder="Enter your email" required>
-      </div>
+        <input id="email" type="email"
+          placeholder="Enter your email address"
+          autocomplete="email" required>
 
-      <div class="field">
         <label for="password">Password</label>
-        <div class="password-wrap">
-          <input type="password" id="password" placeholder="Enter your password" required>
-          <button type="button" class="toggle" onclick="togglePassword()">Show</button>
-        </div>
+        <input id="password" type="password"
+          placeholder="Enter your password"
+          autocomplete="current-password" required>
+
+        <button type="button" class="forgot" id="forgotBtn">
+          Forgot Password?
+        </button>
+
+        <button type="submit" class="submit" id="submitBtn">
+          LOGIN TO iFARM
+        </button>
+
+        <div class="message" id="message" role="status" aria-live="polite"></div>
+      </form>
+
+      <div class="signup">
+        Don't have an account?
+        <a href="register.html">Create Account</a>
       </div>
 
-      <button type="button" class="forgot" id="forgotBtn">Forgot Password?</button>
-      <button type="submit" class="submit-btn" id="submitBtn">Sign In</button>
-      <div class="message" id="message" role="status"></div>
-    </form>
-
-    <p class="bottom">
-      Don't have an account?
-      <a href="register.html">Create Account</a>
-    </p>
-
-    <a href="index.html" class="back">← Back to iFarm Home</a>
+      <div class="bottom-note">
+        Secure access to your iFarm account.
+      </div>
+    </div>
   </main>
 
-  <script>
-    function togglePassword() {
-      const password = document.getElementById("password");
-      const button = document.querySelector(".toggle");
+</div>
 
-      if (password.type === "password") {
-        password.type = "text";
-        button.textContent = "Hide";
-      } else {
-        password.type = "password";
-        button.textContent = "Show";
+<script type="module">
+  import { supabase } from "./js/supabase.js";
+
+  const loginForm = document.getElementById("loginForm");
+  const emailInput = document.getElementById("email");
+  const passwordInput = document.getElementById("password");
+  const submitBtn = document.getElementById("submitBtn");
+  const forgotBtn = document.getElementById("forgotBtn");
+  const message = document.getElementById("message");
+
+  function showMessage(text, success = false) {
+    message.textContent = text;
+    message.style.color = success ? "#168044" : "#d12e2e";
+  }
+
+  loginForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    const email = emailInput.value.trim();
+    const password = passwordInput.value;
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = "PLEASE WAIT...";
+    showMessage("");
+
+    try {
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email,
+        password
+      });
+
+      if (error) throw error;
+
+      if (!data.session) {
+        throw new Error("Login could not be completed. Please try again.");
       }
+
+      showMessage("Login successful. Opening your dashboard...", true);
+      window.location.href = "dashboard.html";
+
+    } catch (error) {
+      showMessage(error.message || "Unable to login. Please try again.");
+      submitBtn.disabled = false;
+      submitBtn.textContent = "LOGIN TO iFARM";
     }
-  </script>
+  });
 
-  <script type="module">
-    import { supabase } from "./js/supabase.js";
+  forgotBtn.addEventListener("click", async () => {
+    const email = emailInput.value.trim();
 
-    const form = document.getElementById("loginForm");
-    const message = document.getElementById("message");
-    const submitBtn = document.getElementById("submitBtn");
-    const forgotBtn = document.getElementById("forgotBtn");
-
-    function showMessage(text, isError = false) {
-      message.textContent = text;
-      message.style.display = "block";
-      message.style.background = isError ? "#ffe8e8" : "#fff6df";
-      message.style.color = isError ? "#9b2020" : "#755514";
+    if (!email) {
+      showMessage("Please enter your email address first.");
+      emailInput.focus();
+      return;
     }
 
-    const { data: sessionData } = await supabase.auth.getSession();
+    forgotBtn.disabled = true;
+    showMessage("Sending password reset email...", true);
 
-    if (sessionData.session) {
-      window.location.replace("dashboard.html");
+    try {
+      const { error } = await supabase.auth.resetPasswordForEmail(email, {
+        redirectTo: window.location.origin + "/login.html"
+      });
+
+      if (error) throw error;
+
+      showMessage("Password reset instructions have been sent to your email.", true);
+
+    } catch (error) {
+      showMessage(error.message || "Unable to send reset email.");
+    } finally {
+      forgotBtn.disabled = false;
     }
-
-    form.addEventListener("submit", async (event) => {
-      event.preventDefault();
-
-      const email = document.getElementById("email").value.trim();
-      const password = document.getElementById("password").value;
-
-      submitBtn.disabled = true;
-      submitBtn.textContent = "Signing In...";
-      message.style.display = "none";
-
-      try {
-        const { data, error } = await supabase.auth.signInWithPassword({
-          email,
-          password
-        });
-
-        if (error) throw error;
-
-        if (data.session) {
-          showMessage("Login successful. Opening your dashboard...");
-          window.location.replace("dashboard.html");
-        }
-      } catch (error) {
-        showMessage(error.message || "Login failed. Please try again.", true);
-        submitBtn.disabled = false;
-        submitBtn.textContent = "Sign In";
-      }
-    });
-
-    forgotBtn.addEventListener("click", async () => {
-      const email = document.getElementById("email").value.trim();
-
-      if (!email) {
-        showMessage("Enter your email address first, then click Forgot Password.", true);
-        return;
-      }
-
-      forgotBtn.disabled = true;
-      showMessage("Sending password reset request...");
-
-      try {
-        const { error } = await supabase.auth.resetPasswordForEmail(email, {
-          redirectTo: window.location.origin + "/login.html"
-        });
-
-        if (error) throw error;
-
-        showMessage("If an account exists for that email, a password reset link will be sent. Check your inbox.");
-      } catch (error) {
-        showMessage(error.message || "Could not send the reset request.", true);
-      } finally {
-        forgotBtn.disabled = false;
-      }
-    });
-  </script>
+  });
+</script>
 </body>
 </html>
