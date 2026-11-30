@@ -294,12 +294,48 @@
       productList.appendChild(card);
     });
 
-    function buyProduct(code) {
-      alert(
-        "Purchase for " + code +
-        " is not yet connected to a payment system."
-      );
+    async function buyProduct(code) {
+    const product = products.find(p => p.code === code);
+
+    if (!product) {
+        alert("Product not found.");
+        return;
     }
+
+    const confirmed = confirm(
+        `Purchase ${product.name} for GH₵${Number(product.price).toFixed(2)} using your iFarm wallet?`
+    );
+
+    if (!confirmed) return;
+
+    try {
+        const { data, error } = await supabase.rpc(
+            "purchase_farm_product",
+            { p_product_code: code }
+        );
+
+        if (error) {
+            throw error;
+        }
+
+        if (!data || !data.success) {
+            throw new Error("Purchase could not be completed.");
+        }
+
+        alert(
+            `Purchase successful!\n\n` +
+            `Product: ${data.product}\n` +
+            `Amount deducted: GH₵${Number(data.price).toFixed(2)}\n` +
+            `Remaining wallet balance: GH₵${Number(data.balance_after).toFixed(2)}`
+        );
+
+        location.reload();
+
+    } catch (error) {
+        console.error("Purchase error:", error);
+        alert(error.message || "Purchase failed. Please try again.");
+    }
+}
   </script>
 
 </body>
