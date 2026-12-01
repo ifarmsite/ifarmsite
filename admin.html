@@ -5,6 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>iFarm Admin Dashboard</title>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:#f3f6f4;color:#17251c}
@@ -30,6 +31,8 @@ th{color:#637168;background:#f8faf8}
 .credit{background:#dff5e6;color:#126333}
 .debit{background:#ffe8e5;color:#a52c20}
 .history{background:#e8eefc;color:#284a91}
+.delete-user{background:#ffe2df;color:#a51f16}
+.delete-user:hover{background:#ffc9c3}
 .muted{color:#758078}
 .status{padding:12px;border-radius:8px;background:#edf4ef;margin:12px 0}
 .error{background:#fff0ee;color:#a52c20}
@@ -44,6 +47,7 @@ th{color:#637168;background:#f8faf8}
 .reject{background:#ffe8e5;color:#a52c20}
 .paid{background:#e8eefc;color:#284a91}
 #message,#withdrawalAdminMessage{white-space:pre-wrap}
+
 @media(max-width:650px){
  main{padding:14px}
  .summary{grid-template-columns:1fr}
@@ -51,6 +55,7 @@ th{color:#637168;background:#f8faf8}
 }
 </style>
 </head>
+
 <body>
 
 <header>
@@ -67,10 +72,12 @@ th{color:#637168;background:#f8faf8}
       <small>Total registered users</small>
       <strong id="totalUsers">—</strong>
     </div>
+
     <div class="stat">
       <small>Total wallet funds</small>
       <strong id="totalBalance">GH₵ —</strong>
     </div>
+
     <div class="stat">
       <small>Administrator account</small>
       <strong id="adminEmail" style="font-size:15px">Loading...</strong>
@@ -79,11 +86,14 @@ th{color:#637168;background:#f8faf8}
 
   <section class="panel">
     <h3>Registered users</h3>
+
     <div class="toolbar">
       <input id="search" placeholder="Search name, email or phone number...">
       <button class="primary" id="refreshBtn">Refresh users</button>
     </div>
+
     <div id="message" class="status">Checking administrator access...</div>
+
     <div class="table-wrap">
       <table>
         <thead>
@@ -96,6 +106,7 @@ th{color:#637168;background:#f8faf8}
             <th>Actions</th>
           </tr>
         </thead>
+
         <tbody id="usersBody">
           <tr><td colspan="6">Loading users...</td></tr>
         </tbody>
@@ -104,8 +115,10 @@ th{color:#637168;background:#f8faf8}
   </section>
 
   <!-- WITHDRAWAL REQUESTS -->
+
   <section class="panel" style="margin-top:22px">
     <h3>Withdrawal Requests</h3>
+
     <p class="muted">
       Review users' Mobile Money withdrawal requests and update their status.
     </p>
@@ -136,6 +149,7 @@ th{color:#637168;background:#f8faf8}
             <th>Actions</th>
           </tr>
         </thead>
+
         <tbody id="withdrawalsBody">
           <tr>
             <td colspan="10">Loading withdrawal requests...</td>
@@ -146,6 +160,8 @@ th{color:#637168;background:#f8faf8}
   </section>
 
 </main>
+
+<!-- WALLET MODAL -->
 
 <div class="modal" id="walletModal">
   <div class="dialog">
@@ -170,10 +186,13 @@ th{color:#637168;background:#f8faf8}
   </div>
 </div>
 
+<!-- TRANSACTION HISTORY MODAL -->
+
 <div class="modal" id="historyModal">
   <div class="dialog" style="max-width:650px">
     <h3>Wallet transaction history</h3>
     <p id="historyUser" class="muted"></p>
+
     <div class="table-wrap">
       <table style="min-width:520px">
         <thead>
@@ -185,9 +204,11 @@ th{color:#637168;background:#f8faf8}
             <th>Balance after</th>
           </tr>
         </thead>
+
         <tbody id="historyBody"></tbody>
       </table>
     </div>
+
     <button class="cancel" id="closeHistory">Close</button>
   </div>
 </div>
@@ -285,6 +306,10 @@ async function callAdminFunction(payload) {
   return data;
 }
 
+/* =====================================
+   LOAD USERS
+===================================== */
+
 async function loadUsers() {
   showMessage("Loading user accounts...");
 
@@ -311,6 +336,7 @@ async function loadUsers() {
     renderUsers();
 
     showMessage("User accounts loaded successfully.");
+
   } catch (error) {
     showMessage(
       "Could not load users: " + error.message,
@@ -321,6 +347,10 @@ async function loadUsers() {
       '<tr><td colspan="6">Unable to load users.</td></tr>';
   }
 }
+
+/* =====================================
+   DISPLAY USERS
+===================================== */
 
 function renderUsers() {
   const query = $("search").value.trim().toLowerCase();
@@ -344,13 +374,16 @@ function renderUsers() {
       <td>${escapeHTML(user.email)}</td>
       <td>${escapeHTML(user.phone || "Not provided")}</td>
       <td><strong>${money(user.balance)}</strong></td>
+
       <td>
         ${user.created_at
           ? new Date(user.created_at).toLocaleDateString()
           : "—"}
       </td>
+
       <td>
         <div class="actions">
+
           <button class="credit"
             data-action="credit"
             data-id="${escapeHTML(user.id)}">
@@ -368,11 +401,23 @@ function renderUsers() {
             data-id="${escapeHTML(user.id)}">
             History
           </button>
+
+          <button class="delete-user"
+            data-action="delete"
+            data-id="${escapeHTML(user.id)}"
+            ${user.is_admin ? "disabled title='Administrator accounts cannot be deleted'" : ""}>
+            Delete User
+          </button>
+
         </div>
       </td>
     </tr>
   `).join("");
 }
+
+/* =====================================
+   WALLET MANAGEMENT
+===================================== */
 
 function openWalletModal(user, action) {
   selectedUser = user;
@@ -444,13 +489,19 @@ async function adjustWallet() {
     );
 
     await loadUsers();
+
   } catch (error) {
     alert("Wallet adjustment failed: " + error.message);
+
   } finally {
     $("submitAdjustment").disabled = false;
     $("submitAdjustment").textContent = "Confirm";
   }
 }
+
+/* =====================================
+   TRANSACTION HISTORY
+===================================== */
 
 async function showHistory(user) {
   $("historyUser").textContent =
@@ -484,6 +535,67 @@ async function showHistory(user) {
   } catch (error) {
     $("historyBody").innerHTML =
       `<tr><td colspan="5">${escapeHTML(error.message)}</td></tr>`;
+  }
+}
+
+/* =====================================
+   DELETE USER ACCOUNT
+===================================== */
+
+async function deleteUser(user, button) {
+  if (!user || user.is_admin) {
+    alert("Administrator accounts cannot be deleted.");
+    return;
+  }
+
+  const firstConfirmation = confirm(
+    `WARNING: Permanently delete this user account?\n\n` +
+    `Name: ${user.full_name || "Not provided"}\n` +
+    `Email: ${user.email}\n\n` +
+    `This action cannot be undone.`
+  );
+
+  if (!firstConfirmation) return;
+
+  const secondConfirmation = prompt(
+    'Type DELETE to confirm permanent account deletion:'
+  );
+
+  if (secondConfirmation !== "DELETE") {
+    alert("Deletion cancelled.");
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "Deleting...";
+
+  try {
+    const result = await callAdminFunction({
+      action: "delete_user",
+      user_id: user.id
+    });
+
+    if (result.success !== true) {
+      throw new Error(
+        result.message || "The account could not be deleted."
+      );
+    }
+
+    alert(
+      result.message || "User account deleted successfully."
+    );
+
+    await loadUsers();
+
+    await loadWithdrawals();
+
+  } catch (error) {
+    alert(
+      "Could not delete user:\n" + error.message
+    );
+
+    button.disabled = false;
+    button.textContent = "Delete User";
   }
 }
 
@@ -589,6 +701,7 @@ async function loadWithdrawals() {
 
     $("withdrawalsBody").innerHTML =
       `<tr><td colspan="10">${escapeHTML(error.message)}</td></tr>`;
+
   } finally {
     $("refreshWithdrawalsBtn").disabled = false;
   }
@@ -634,11 +747,13 @@ async function processWithdrawal(requestId, action) {
         "Withdrawal approved.\n\n" +
         "You must now manually send the payout to the user's Mobile Money account."
       );
+
     } else if (action === "complete") {
       alert(
         "Withdrawal marked as completed.\n\n" +
         "Make sure the Mobile Money payment has actually been sent and verified."
       );
+
     } else {
       alert(
         "Withdrawal rejected. The reserved amount should be refunded to the user's wallet."
@@ -679,10 +794,16 @@ $("usersBody").addEventListener("click", event => {
 
   if (!user) return;
 
-  if (button.dataset.action === "history") {
+  const action = button.dataset.action;
+
+  if (action === "history") {
     showHistory(user);
-  } else {
-    openWalletModal(user, button.dataset.action);
+
+  } else if (action === "credit" || action === "debit") {
+    openWalletModal(user, action);
+
+  } else if (action === "delete") {
+    deleteUser(user, button);
   }
 });
 
