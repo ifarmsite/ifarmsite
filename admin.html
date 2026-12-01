@@ -114,8 +114,6 @@ th{color:#637168;background:#f8faf8}
     </div>
   </section>
 
-  <!-- WITHDRAWAL REQUESTS -->
-
   <section class="panel" style="margin-top:22px">
     <h3>Withdrawal Requests</h3>
 
@@ -161,8 +159,6 @@ th{color:#637168;background:#f8faf8}
 
 </main>
 
-<!-- WALLET MODAL -->
-
 <div class="modal" id="walletModal">
   <div class="dialog">
     <h3 id="modalTitle">Credit wallet</h3>
@@ -185,8 +181,6 @@ th{color:#637168;background:#f8faf8}
     <button class="cancel" id="closeModal">Cancel</button>
   </div>
 </div>
-
-<!-- TRANSACTION HISTORY MODAL -->
 
 <div class="modal" id="historyModal">
   <div class="dialog" style="max-width:650px">
@@ -306,9 +300,7 @@ async function callAdminFunction(payload) {
   return data;
 }
 
-/* =====================================
-   LOAD USERS
-===================================== */
+/* LOAD USERS */
 
 async function loadUsers() {
   showMessage("Loading user accounts...");
@@ -348,9 +340,7 @@ async function loadUsers() {
   }
 }
 
-/* =====================================
-   DISPLAY USERS
-===================================== */
+/* DISPLAY USERS */
 
 function renderUsers() {
   const query = $("search").value.trim().toLowerCase();
@@ -415,9 +405,7 @@ function renderUsers() {
   `).join("");
 }
 
-/* =====================================
-   WALLET MANAGEMENT
-===================================== */
+/* WALLET MANAGEMENT */
 
 function openWalletModal(user, action) {
   selectedUser = user;
@@ -499,9 +487,7 @@ async function adjustWallet() {
   }
 }
 
-/* =====================================
-   TRANSACTION HISTORY
-===================================== */
+/* TRANSACTION HISTORY */
 
 async function showHistory(user) {
   $("historyUser").textContent =
@@ -538,9 +524,7 @@ async function showHistory(user) {
   }
 }
 
-/* =====================================
-   DELETE USER ACCOUNT
-===================================== */
+/* DELETE USER ACCOUNT */
 
 async function deleteUser(user, button) {
   if (!user || user.is_admin) {
@@ -561,7 +545,12 @@ async function deleteUser(user, button) {
     'Type DELETE to confirm permanent account deletion:'
   );
 
-  if (secondConfirmation !== "DELETE") {
+  // FIX: Accept DELETE, delete, Delete, and other case variations.
+  // Also ignore spaces before or after the confirmation word.
+  if (
+    secondConfirmation === null ||
+    secondConfirmation.trim().toUpperCase() !== "DELETE"
+  ) {
     alert("Deletion cancelled.");
     return;
   }
@@ -599,9 +588,7 @@ async function deleteUser(user, button) {
   }
 }
 
-/* =====================================
-   WITHDRAWAL REQUEST MANAGEMENT
-===================================== */
+/* WITHDRAWAL REQUEST MANAGEMENT */
 
 async function loadWithdrawals() {
   showWithdrawalMessage("Loading withdrawal requests...");
@@ -780,9 +767,7 @@ async function processWithdrawal(requestId, action) {
   }
 }
 
-/* =====================================
-   EVENT LISTENERS
-===================================== */
+/* EVENT LISTENERS */
 
 $("usersBody").addEventListener("click", event => {
   const button = event.target.closest("button[data-action]");
@@ -849,9 +834,7 @@ $("logoutBtn").addEventListener("click", async () => {
   location.replace("admin-login.html");
 });
 
-/* =====================================
-   START ADMIN DASHBOARD
-===================================== */
+/* START ADMIN DASHBOARD */
 
 if (await checkAdmin()) {
   await loadUsers();
